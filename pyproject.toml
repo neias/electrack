@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "electrack"
+version = "0.1.0"
+description = "Canlı kamerayla elektronik komponent tanıma — tamamen çevrimdışı masaüstü uygulaması"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.6",
+    "opencv-python>=4.9",
+    "onnxruntime>=1.17",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# OCR motoru (research.md R5): EasyOCR seçildi — kurulum/paketleme PaddleOCR'a
+# göre daha basit; torch bağımlılığı nedeniyle opsiyonel extra olarak ayrıldı.
+ocr = ["easyocr>=1.7"]
+dev = [
+    "pytest>=8",
+    "pytest-qt>=4.4",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+electrack = "electrack.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+electrack = [
+    "detection/models/*.onnx",
+    "detection/models/*.json",
+    "catalog/data/*.db",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "camera: gerçek kamera gerektiren testler (CI'da atlanır)",
+]

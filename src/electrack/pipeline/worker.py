@@ -1,0 +1,231 @@
+"""Pipeline worker (T021, T026, T033, T036) — yakalama→tespit→takip orkestrasyonu.
+
+research.md R7: yakalama kendi iş parçacığında (CameraSource), çıkarım bu
+worker'ın iş parçacığında, UI Qt olay döngüsünde. "En son kare kazanır" —
+işlenemeyen ara kareler atlanır (SC-002). Sinyaller Qt kuyruklu bağlantıyla
+UI thread'ine geçer (contracts/component-schema.md G1).
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass
+
+import numpy as np
+
+from electrack import config
+from electrack.capture.camera_source import CameraError
+from electrack.core.logging import get_logger
+from electrack.core.session import RecognitionFrame
+from electrack.detection.quality import QualityEstimator
+from electrack.detection.tracker import Tracker
+
+try:  # PySide6 her ortamda kurulu olmayabilir (ör. salt-çekirdek testleri)
+    from PySide6.QtCore import QObject, Signal
+except ImportError:  # pragma: no cover
+    raise
+
+log = get_logger("pipeline")
+
+
+@dataclass(frozen=True)
+class PartIdentification:
+    """Talep-üzerine OCR + katalog sonucu (US2)."""
+
+    track_id: int
+    part_number: str | None
+    part_confidence: float | None
+    raw_marking_text: str | None
+    description: str | None
+
+
+class PipelineWorker(QObject):
+    frame_ready = Signal(object)  # RecognitionFrame
+    quality_advisory = Signal(list)  # list[str] (FR-014)
+    capacity_exceeded = Signal(bool)  # FR-015
+    camera_error = Signal(str)  # FR-013
+    part_info_ready = Signal(object)  # PartIdentification (US2)
+
+    def __init__(
+        self,
+        camera,
+        detector,
+        tracker: Tracker | None = None,
+        quality: QualityEstimator | None = None,
+        part_reader=None,
+        catalog=None,
+        target_fps: int = config.TARGET_FPS,
+        parent=None,
+    ):
+        super().__init__(parent)
+        self._camera = camera
+        self._detector = detector
+        self._tracker = tracker or Tracker()
+        self._quality = quality or QualityEstimator()
+        self._part_reader = part_reader
+        self._catalog = catalog
+        self._interval = 1.0 / max(1, target_fps)
+        self._thread: threading.Thread | None = None
+        self._running = False
+        self._frozen = False
+        self._last_advisories: list[str] = []
+        self._last_capacity = False
+        self._last_frame: RecognitionFrame | None = None
+        self._lock = threading.Lock()
+
+    # --- yaşam döngüsü ----------------------------------------------------
+
+    def start(self) -> None:
+        try:
+            self._open()
+        except CameraError as e:
+            log.warning("Kamera hatası: %s", e)
+            self.camera_error.emit(str(e))
+            return
+        self._running = True
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+
+    def _open(self) -> None:
+        self._camera.open()
+
+    def stop(self) -> None:
+        self._running = False
+        if self._thread is not None:
+            self._thread.join(timeout=2.0)
+            self._thread = None
+        self._camera.close()
+
+    def _loop(self) -> None:
+        while self._running:
+            started = time.monotonic()
+            if not self._frozen:
+                try:
+                    self.process_one_frame()
+                except Exception:  # tek karelik hata canlı akışı öldürmesin
+                    log.exception("Kare işleme hatası")
+            # Hedef FPS'e göre bekle; geciktiyse hemen sıradaki EN GÜNCEL kareye geç
+            elapsed = time.monotonic() - started
+            if elapsed < self._interval:
+                time.sleep(self._interval - elapsed)
+
+    # --- çekirdek adım ------------------------------------------------------
+
+    def process_one_frame(self) -> None:
+        """En güncel kareyi işle ve sinyalleri yayınla. Testlerde doğrudan çağrılır."""
+        frame = self._camera.latest_frame()
+        if frame is None:
+            if not getattr(self._camera, "is_running", True):
+                self._running = False
+                self.camera_error.emit(
+                    "Kamera akışı kesildi. Bağlantıyı kontrol edip yeniden başlatın."
+                )
+            return
+
+        detections = self._detector.detect(frame)
+
+        # Kapasite: zarif bozulma (FR-015) — en güvenilir ilk N gösterilir, sessiz değil
+        over_capacity = len(detections) > config.FRAME_CAPACITY
+        if over_capacity:
+            detections = sorted(detections, key=lambda d: -d.type_confidence)[
+                : config.FRAME_CAPACITY
+            ]
+        if over_capacity != self._last_capacity:
+            self._last_capacity = over_capacity
+            self.capacity_exceeded.emit(over_capacity)
+
+        components = self._tracker.update(detections)
+        quality = self._quality.assess(frame, detections)
+        if quality.advisories != self._last_advisories:
+            self._last_advisories = list(quality.advisories)
+            self.quality_advisory.emit(list(quality.advisories))
+
+        rec = RecognitionFrame(
+            image=frame,
+            components=components,
+            frame_quality=quality,
+            is_frozen=self._frozen,
+            capacity_exceeded=over_capacity,
+        )
+        with self._lock:
+            self._last_frame = rec
+        self.frame_ready.emit(rec)
+
+    # --- dondurma (US3, FR-012) -------------------------------------------
+
+    def freeze(self) -> None:
+        self._frozen = True
+        with self._lock:
+            if self._last_frame is not None:
+                self._last_frame.is_frozen = True
+
+    def unfreeze(self) -> None:
+        self._frozen = False
+
+    @property
+    def is_frozen(self) -> bool:
+        return self._frozen
+
+    def last_frame(self) -> RecognitionFrame | None:
+        with self._lock:
+            return self._last_frame
+
+    # --- talep-üzerine parça tanıma (US2, T033) -----------------------------
+
+    def request_part_info(self, track_id: int) -> None:
+        """Seçilen komponentin bölgesinden OCR + katalog eşleşmesi (asenkron).
+
+        Canlı döngü dışında ayrı bir iş parçacığında çalışır (SC-002 korunur).
+        """
+        with self._lock:
+            rec = self._last_frame
+        if rec is None:
+            return
+        target = next((c for c in rec.components if c.track_id == track_id), None)
+        if target is None:
+            return
+        crop = _crop_with_margin(rec.image, target.bbox)
+        threading.Thread(
+            target=self._identify_part, args=(track_id, crop), daemon=True
+        ).start()
+
+    def _identify_part(self, track_id: int, crop: np.ndarray) -> None:
+        raw_text: str | None = None
+        confidence: float | None = None
+        if self._part_reader is not None:
+            try:
+                result = self._part_reader.read_marking(crop)
+                raw_text = result.raw_text
+                confidence = result.confidence if raw_text else None
+            except Exception:
+                log.exception("OCR hatası (track %d)", track_id)
+
+        part_number = None
+        description = None
+        if raw_text and self._catalog is not None:
+            match = self._catalog.match_part(raw_text)
+            if match is not None:
+                part_number = match.part_number
+                description = match.description
+
+        self._tracker.attach_part_info(track_id, part_number, confidence, raw_text)
+        self.part_info_ready.emit(
+            PartIdentification(
+                track_id=track_id,
+                part_number=part_number,
+                part_confidence=confidence,
+                raw_marking_text=raw_text,
+                description=description,
+            )
+        )
+
+
+def _crop_with_margin(image: np.ndarray, bbox: tuple[int, int, int, int], margin: float = 0.15):
+    """OCR için bbox'ı küçük bir kenar payıyla kırp."""
+    x, y, w, h = bbox
+    ih, iw = image.shape[:2]
+    mx, my = int(w * margin), int(h * margin)
+    x1, y1 = max(0, x - mx), max(0, y - my)
+    x2, y2 = min(iw, x + w + mx), min(ih, y + h + my)
+    return image[y1:y2, x1:x2].copy()
