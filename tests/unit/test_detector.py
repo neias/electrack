@@ -35,7 +35,9 @@ def make_raw_output(anchors: list[tuple[float, float, float, float, dict[int, fl
 @pytest.fixture()
 def detector(monkeypatch):
     """Gerçek model dosyasıyla kurulan ama çıkarımı enjekte edilebilir detektör."""
-    det = Detector(conf_threshold=0.25, type_threshold=0.50)
+    # CPU sağlayıcı: son-işleme testleri çıkarım yolunu kullanmaz (_run_model
+    # monkeypatch'li); CoreML derleme maskesini test başına ödememek için.
+    det = Detector(conf_threshold=0.25, type_threshold=0.50, providers=["CPUExecutionProvider"])
 
     def inject(raw):
         monkeypatch.setattr(det, "_run_model", lambda blob: raw)
@@ -122,7 +124,8 @@ def test_nms_suppresses_duplicate_boxes(detector):
 def test_bbox_clamped_to_frame(detector):
     """bbox her zaman kare sınırları içinde (component-schema garantisi)."""
     frame = np.full(SQUARE, 100, dtype=np.uint8)
-    detector.inject(make_raw_output([(630, 470, 60, 60, {5: 0.8})]))  # kenardan taşar
+    s = MODEL_INPUT_SIZE
+    detector.inject(make_raw_output([(s - 10, s - 10, 60, 60, {5: 0.8})]))  # kenardan taşar
     result = detector.detect(frame)
     assert len(result) == 1
     x, y, w, h = result[0].bbox
@@ -132,13 +135,17 @@ def test_bbox_clamped_to_frame(detector):
 
 
 def test_coordinates_mapped_back_for_non_square_frame(detector):
-    """Letterbox geri-dönüşümü: 1280×720 karede koordinatlar orijinale ölçeklenir."""
-    frame = np.full((720, 1280, 3), 100, dtype=np.uint8)
-    # 1280×720 → ölçek 0.5 → 640×360; dikey dolgu (640-360)/2 = 140
-    # Orijinalde (640, 360) merkezli 200×100 kutu → letterbox'ta (320, 320) 100×50
-    detector.inject(make_raw_output([(320, 320, 100, 50, {0: 0.9})]))
+    """Letterbox geri-dönüşümü: geniş karede koordinatlar orijinale ölçeklenir."""
+    fw, fh = 1920, 1080
+    frame = np.full((fh, fw, 3), 100, dtype=np.uint8)
+    size = detector.input_size
+    scale = min(size / fw, size / fh)
+    pad_x, pad_y = (size - fw * scale) / 2, (size - fh * scale) / 2
+    # Orijinalde (960, 540) merkezli 300×150 kutu → letterbox uzayına ileri dönüşüm
+    cx, cy, w, h = 960 * scale + pad_x, 540 * scale + pad_y, 300 * scale, 150 * scale
+    detector.inject(make_raw_output([(cx, cy, w, h, {0: 0.9})]))
     result = detector.detect(frame)
     assert len(result) == 1
-    x, y, w, h = result[0].bbox
-    assert (x + w / 2, y + h / 2) == pytest.approx((640, 360), abs=2)
-    assert (w, h) == pytest.approx((200, 100), abs=2)
+    x, y, bw, bh = result[0].bbox
+    assert (x + bw / 2, y + bh / 2) == pytest.approx((960, 540), abs=2)
+    assert (bw, bh) == pytest.approx((300, 150), abs=2)

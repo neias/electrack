@@ -1,8 +1,9 @@
 {
   "source": "https://github.com/neias/electrack-model",
   "weights": "models/demo/best.pt",
-  "exported": "components.onnx (ultralytics export format=onnx imgsz=640 opset=17)",
-  "input": [1, 3, 640, 640],
-  "output": [1, 10, 8400],
-  "names": ["ic", "capacitor", "connector", "led", "resistor", "transistor"]
+  "exported": "components.onnx (ultralytics export format=onnx imgsz=1280 opset=17)",
+  "input": [1, 3, 1280, 1280],
+  "output": [1, 10, 33600],
+  "names": ["ic", "capacitor", "connector", "led", "resistor", "transistor"],
+  "note": "1280 girişe geçildi (2026-07-05): 640'ta masaüstü/uzak kamera kurulumunda komponentler letterbox sonrası çok küçülüyor, tespit güveni 0.5 eşiğinin altında kalıyordu."
 }

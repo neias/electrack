@@ -16,7 +16,10 @@ _PKG_DIR = Path(__file__).parent
 # --- Model dosyaları (T017b: electrack-model'den teslim edilen artefaktlar) ---
 MODEL_PATH = _PKG_DIR / "detection" / "models" / "components.onnx"
 MODEL_CLASSES_PATH = _PKG_DIR / "detection" / "models" / "classes.json"
-MODEL_INPUT_SIZE = 640  # kare letterbox — model sözleşmesi (model-io.md)
+# Kare letterbox boyutu — Detector gerçek değeri ONNX modelinden okur; bu
+# yalnızca dinamik-şekilli modeller için yedek değerdir. Mevcut teslimat 1280
+# (640'ta uzak/masaüstü kamerada komponentler çok küçülüyordu — tespit zayıftı).
+MODEL_INPUT_SIZE = 1280
 
 # --- Sınıf listesi: electrack-model data.yaml `names` sırasıyla birebir ---
 CLASS_NAMES: list[str] = [
@@ -48,9 +51,9 @@ NMS_IOU_THRESHOLD = 0.45
 # --- Gerçek zamanlılık (SC-002) ---
 TARGET_FPS = 15
 FRAME_CAPACITY = 50  # ~50 komponent üstü zarif bozulma (FR-015)
-# GPU hızlandırma (CUDA/DirectML/CoreML) tercihi — CPU zaten hedefi aşıyor
-# (M-serisi'de ölçülen ~45 FPS); True yapılırsa mevcut GPU sağlayıcısı denenir.
-ONNX_PREFER_ACCELERATION = False
+# GPU hızlandırma (CUDA/DirectML/CoreML): 1280 girişle CPU ~11 FPS'te kalıyor;
+# CoreML (M-serisi) ~28 FPS ölçüldü. Sağlayıcı yoksa CPU'ya düşer (zarif bozulma).
+ONNX_PREFER_ACCELERATION = True
 
 # --- Katalog ---
 CATALOG_DB_PATH = _PKG_DIR / "catalog" / "data" / "catalog.db"

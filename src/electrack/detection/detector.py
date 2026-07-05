@@ -49,14 +49,21 @@ class Detector:
         self._session = ort.InferenceSession(
             str(model_path), providers=providers or _select_providers(ort)
         )
-        self._input_name = self._session.get_inputs()[0].name
-        self._size = config.MODEL_INPUT_SIZE
+        model_input = self._session.get_inputs()[0]
+        self._input_name = model_input.name
+        # Giriş boyutu modelin kendisinden okunur (export imgsz'ine bağlı) —
+        # model değişiminde config güncellemesi gerekmez
+        self._size = int(model_input.shape[2]) if isinstance(model_input.shape[2], int) else config.MODEL_INPUT_SIZE
         n_out = self._session.get_outputs()[0].shape[1]
         if n_out != 4 + len(config.CLASS_NAMES):
             raise ValueError(
                 f"Model çıktısı {n_out} öznitelikli; config.CLASS_NAMES ile uyumsuz "
                 f"(beklenen {4 + len(config.CLASS_NAMES)}) — sınıf listesi eşleşmiyor (T017b)"
             )
+
+    @property
+    def input_size(self) -> int:
+        return self._size
 
     # --- sözleşme yüzeyi -------------------------------------------------
 
@@ -158,10 +165,10 @@ class Detector:
 def _select_providers(ort) -> list[str]:
     """Yürütme sağlayıcısı seçimi (T040, research.md R3).
 
-    CPU varsayılandır: M-serisi/orta seviye masaüstünde ölçülen ~45 FPS,
-    15 FPS hedefinin (SC-002) çok üzerinde ve çıktı deterministiktir (G3).
-    `config.ONNX_PREFER_ACCELERATION=True` ise mevcut GPU sağlayıcıları
-    (CUDA/DirectML/CoreML) CPU'nun önüne eklenir.
+    1280 girişle CPU ~11 FPS'te kaldığından hızlandırma varsayılan açıktır
+    (`config.ONNX_PREFER_ACCELERATION`): mevcut GPU sağlayıcıları
+    (CUDA/DirectML/CoreML — M-serisi'de ölçülen ~28 FPS) CPU'nun önüne
+    eklenir; hiçbiri yoksa CPU'ya düşer.
     """
     if not getattr(config, "ONNX_PREFER_ACCELERATION", False):
         return ["CPUExecutionProvider"]

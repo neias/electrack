@@ -82,7 +82,7 @@ Tür ve parça-no tohum verileri `src/electrack/catalog/build_catalog.py` içind
 
 Yeni model teslimatında (`electrack-model` reposundan):
 
-1. `best.pt` → ONNX: `yolo export model=best.pt format=onnx imgsz=640 opset=17`
+1. `best.pt` → ONNX: `yolo export model=best.pt format=onnx imgsz=1280 opset=17` (1280: masaüstü/uzak kamera kurulumunda küçük komponentler için gerekli; Detector giriş boyutunu modelden okur)
 2. Çıktıyı `src/electrack/detection/models/components.onnx` olarak kopyala
 3. Sınıf listesi değiştiyse `src/electrack/config.py` → `CLASS_NAMES` ve `classes.json`'ı güncelle (sıra `data.yaml` ile birebir aynı olmalı)
 4. `pytest` — detector sözleşme testleri sınıf uyumsuzluğunu yakalar
