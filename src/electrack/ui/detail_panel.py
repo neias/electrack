@@ -6,11 +6,14 @@ Parça no. belirlenemediğinde bunu AÇIKÇA söyler; okunan ham metin varsa gö
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from electrack.catalog.catalog import Catalog
 from electrack.core.component import DetectedComponent
+from electrack.export.missing_parts import append_missing_part
 from electrack.pipeline.worker import PartIdentification
 
 _TITLE_STYLE = "font-size: 16px; font-weight: 700;"
@@ -18,9 +21,11 @@ _MUTED_STYLE = "color: #888;"
 
 
 class DetailPanel(QWidget):
-    def __init__(self, catalog: Catalog, parent=None):
+    def __init__(self, catalog: Catalog, parent=None, missing_parts_path: Path | None = None):
         super().__init__(parent)
         self._catalog = catalog
+        self._missing_parts_path = missing_parts_path
+        self._unmatched_text: str | None = None
         self.setMinimumWidth(260)
 
         layout = QVBoxLayout(self)
@@ -43,6 +48,10 @@ class DetailPanel(QWidget):
         self._hint = QLabel("Detay için canlı görüntüde bir işarete tıklayın.")
         self._hint.setStyleSheet(_MUTED_STYLE)
         self._hint.setWordWrap(True)
+        # Katalog genişletme geri beslemesi: eşleşmeyen okuma → eksik-parça listesi
+        self._missing_button = QPushButton("Eksik parça listesine ekle")
+        self._missing_button.clicked.connect(self._save_missing_part)
+        self._missing_button.hide()
 
         for w in (
             self._title,
@@ -52,6 +61,7 @@ class DetailPanel(QWidget):
             self._part,
             self._pinout,
             self._hint,
+            self._missing_button,
         ):
             layout.addWidget(w)
 
@@ -64,6 +74,8 @@ class DetailPanel(QWidget):
         self._part.setText("")
         self._pinout.setText("")
         self._hint.setText("Detay için canlı görüntüde bir işarete tıklayın.")
+        self._unmatched_text = None
+        self._missing_button.hide()
 
     def show_component(self, comp: DetectedComponent) -> None:
         """Seçim anında tür bilgisi — OCR sonucu gelene dek 'okunuyor…' der."""
@@ -92,6 +104,9 @@ class DetailPanel(QWidget):
     def show_part_info(self, result: PartIdentification) -> None:
         """OCR + katalog sonucu (FR-009/FR-011 gösterim kuralları)."""
         self._pinout.setText("")
+        self._unmatched_text = None
+        self._missing_button.hide()
+        self._missing_button.setEnabled(True)
         if result.part_number:
             text = f"<b>Parça no:</b> {result.part_number}"
             if result.description:
@@ -105,10 +120,21 @@ class DetailPanel(QWidget):
             # Okundu ama katalogda yok → ham metin + açık bildirim (FR-009)
             self._part.setText(f"<b>Okunan işaretleme:</b> {result.raw_marking_text}")
             self._hint.setText("Parça numarası belirlenemedi (katalogda eşleşme yok).")
+            self._unmatched_text = result.raw_marking_text
+            self._missing_button.setText("Eksik parça listesine ekle")
+            self._missing_button.show()
         else:
             # Hiç okunamadı → açıkça belirt (FR-011)
             self._part.setText("")
             self._hint.setText("Üzerindeki işaretleme okunamadı.")
+
+    def _save_missing_part(self) -> None:
+        """Eşleşmeyen okumayı eksik-parça listesine ekle (açık kullanıcı eylemi)."""
+        if not self._unmatched_text:
+            return
+        added = append_missing_part(self._unmatched_text, self._missing_parts_path)
+        self._missing_button.setText("Listeye eklendi ✓" if added else "Zaten listede")
+        self._missing_button.setEnabled(False)  # yeni seçimde yeniden etkinleşir
 
     def _render_pinout(self, pinout) -> None:
         """Bacaklar ve işlevleri — paket varyantı başına bir tablo."""

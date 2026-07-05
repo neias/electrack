@@ -70,13 +70,32 @@ seçim → (talep üzerine) PartReader (EasyOCR) → Catalog (SQLite) → parça
 
 Ayrıntılar: [`specs/001-pcb-component-detection/`](specs/001-pcb-component-detection/) (spec, plan, research, data-model, contracts, quickstart).
 
-## Katalog güncelleme
+## Katalog güncelleme ve genişletme
+
+Tohum verisi `src/electrack/catalog/seeds/` altındaki JSON dosyalarındadır:
+
+- `component_types.json` — komponent türleri (TR ad + tipik işlev)
+- `parts_curated.json` — elle derlenen parçalar: TR açıklama + veri sayfasından doğrulanmış pinout. **Yeni parça eklemek için buraya kayıt ekleyin.**
+- `parts_kicad.json` — KiCad sembol kütüphanesinden üretilen toplu veri (~6.000 parça; EN açıklama + pin listesi). Elle düzenlemeyin — importer ile yeniden üretilir. Aynı parça iki dosyada varsa curated kazanır.
 
 ```bash
-python -m electrack.catalog.build_catalog   # src/electrack/catalog/data/catalog.db yeniden üretir
+python -m electrack.catalog.build_catalog   # seed'leri doğrular + catalog.db üretir
 ```
 
-Tür ve parça-no tohum verileri `src/electrack/catalog/build_catalog.py` içindedir.
+### KiCad'den toplu içe aktarma
+
+```bash
+# .kicad_sym dosyalarını indirin (örnek: 9.0.9.1 sürüm etiketi)
+curl -L "https://gitlab.com/kicad/libraries/kicad-symbols/-/raw/9.0.9.1/Timer.kicad_sym" -o /tmp/Timer.kicad_sym
+python tools/import_kicad.py /tmp/*.kicad_sym    # → seeds/parts_kicad.json
+python -m electrack.catalog.build_catalog
+```
+
+Importer, KiCad joker adlarını (`MCP601-xOT` → `MCP601`) köke indirger, türetilmiş sembollerin pinlerini ebeveynden çözer ve pin elektriksel tiplerini Türkçe etiketler. Kaynak lisansı: KiCad kütüphaneleri CC-BY-SA 4.0 (kullanım istisnalı).
+
+### Eksik parça listesi
+
+Katalogda eşleşmeyen bir okuma gördüğünüzde detay panelindeki **"Eksik parça listesine ekle"** düğmesi okumayı `~/electrack-eksik-parcalar.txt` dosyasına ekler (tek seferlik, kopya eklemez). Bu liste, `parts_curated.json`'a hangi parçaların ekleneceğinin öncelik sırasıdır.
 
 ## Model güncelleme
 

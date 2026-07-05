@@ -91,7 +91,25 @@ class Catalog:
         # (ör. 'LM358N' → 'LM3S8N', 'TDA7056AT' → 'TDA7O56AT'). Hem sorgu hem
         # kalıp aynı kanonik biçime indirgenir; tutarlılık eşleşmeyi korur.
         canon_tokens = [_canon_text(t) for t in tokens]
-        return _match_candidates(self._compiled_canonical_patterns(), canon_tokens)
+        found = _match_candidates(self._compiled_canonical_patterns(), canon_tokens)
+        if found:
+            return found
+
+        # (4) Token → part_number öneki: katalogda paket ekli adlar olabilir
+        # (ör. okunan 'PAM8302A', katalogda 'PAM8302AAD'). En kısa (en genel)
+        # aday seçilir; kısa token'larda aşırı eşleşmeyi önlemek için ≥6 karakter.
+        for token in sorted(set(tokens[1:]), key=len, reverse=True):
+            if len(token) < 6:
+                continue
+            row = self._conn.execute(
+                "SELECT part_number, type_code, description, pinout FROM part_mapping"
+                " WHERE UPPER(part_number) LIKE ? || '%'"
+                " ORDER BY LENGTH(part_number) LIMIT 1",
+                (token,),
+            ).fetchone()
+            if row:
+                return _row_to_match(row)
+        return None
 
     def _compiled_patterns(self) -> list[tuple[re.Pattern[str], PartMatch]]:
         if self._patterns is None:

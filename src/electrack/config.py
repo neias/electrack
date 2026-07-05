@@ -57,6 +57,9 @@ ONNX_PREFER_ACCELERATION = True
 
 # --- Katalog ---
 CATALOG_DB_PATH = _PKG_DIR / "catalog" / "data" / "catalog.db"
+# Katalogda eşleşmeyen okumaların (kullanıcı isterse) biriktiği liste —
+# katalog genişletmenin öncelik sırası. Yalnızca açık kullanıcı eylemiyle yazılır.
+MISSING_PARTS_EXPORT_PATH = Path.home() / "electrack-eksik-parcalar.txt"
 
 # --- Hayali kutu bastırma (FR-006, SC-004) ---
 # Kare alanının bu oranından büyük VE güveni düşük kutular arka plan/masa

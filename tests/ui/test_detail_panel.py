@@ -86,3 +86,42 @@ def comp_with_part(part_number):
     c = comp()
     c.part_number = part_number
     return c
+
+
+def test_missing_part_button_flow(qtbot, catalog_db_path, tmp_path):
+    """Eşleşmeyen okuma → düğme görünür → tıkla → dosyaya yazılır → tekrar 'zaten listede'."""
+    from electrack.catalog.catalog import Catalog
+    from electrack.ui.detail_panel import DetailPanel
+
+    out = tmp_path / "eksik.txt"
+    panel = DetailPanel(Catalog(catalog_db_path), missing_parts_path=out)
+    qtbot.addWidget(panel)
+
+    # Eşleşen parçada düğme görünmez
+    panel.show_part_info(PartIdentification(1, "LM358", 0.9, "LM358N", "op-amp"))
+    assert panel._missing_button.isHidden()
+
+    # Eşleşmeyen okuma → düğme görünür
+    panel.show_part_info(PartIdentification(1, None, 0.8, "GL124 QK1-6959", None))
+    assert not panel._missing_button.isHidden()
+
+    panel._missing_button.click()
+    assert out.read_text(encoding="utf-8") == "GL124 QK1-6959\n"
+    assert "eklendi" in panel._missing_button.text()
+
+    # Aynı okumayı ikinci kez ekleme → dosya değişmez
+    panel.show_part_info(PartIdentification(2, None, 0.8, "GL124 QK1-6959", None))
+    panel._missing_button.click()
+    assert out.read_text(encoding="utf-8") == "GL124 QK1-6959\n"
+    assert "Zaten" in panel._missing_button.text()
+
+
+def test_missing_button_hidden_when_nothing_read(qtbot, catalog_db_path, tmp_path):
+    """Hiç okunamadıysa eklenecek metin yok → düğme gizli kalır."""
+    from electrack.catalog.catalog import Catalog
+    from electrack.ui.detail_panel import DetailPanel
+
+    panel = DetailPanel(Catalog(catalog_db_path), missing_parts_path=tmp_path / "e.txt")
+    qtbot.addWidget(panel)
+    panel.show_part_info(PartIdentification(1, None, None, None, None))
+    assert panel._missing_button.isHidden()

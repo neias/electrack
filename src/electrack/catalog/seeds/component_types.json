@@ -1,0 +1,68 @@
+[
+ {
+  "code": "ic",
+  "display_name": "Entegre / IC",
+  "typical_function": "Birden çok devre işlevini tek pakette toplayan entegre devre; mantık, kuvvetlendirme, denetim veya bellek görevleri üstlenir.",
+  "visual_hints": "Dikdörtgen siyah gövde, üstünde beyaz yazı, iki veya dört kenarda pinler"
+ },
+ {
+  "code": "capacitor",
+  "display_name": "Kondansatör",
+  "typical_function": "Elektrik yükü depolar; güç hattı süzme (dekuplaj), zamanlama ve sinyal kuplajı için kullanılır.",
+  "visual_hints": "Silindirik (elektrolitik) veya küçük disk/kutu gövde; elektrolitikte kutup şeridi"
+ },
+ {
+  "code": "connector",
+  "display_name": "Konnektör / Header",
+  "typical_function": "Kartlar, kablolar ve modüller arasında sökülebilir elektriksel bağlantı sağlar.",
+  "visual_hints": "Sıralı metal pinler veya soket yuvaları; genelde kart kenarında"
+ },
+ {
+  "code": "led",
+  "display_name": "LED",
+  "typical_function": "Işık yayan diyot; durum göstergesi ve aydınlatma için kullanılır, tek yönde iletir.",
+  "visual_hints": "Renkli/şeffaf mercek gövde; delikli tiplerde uzun bacak anot"
+ },
+ {
+  "code": "resistor",
+  "display_name": "Direnç",
+  "typical_function": "Akımı sınırlar ve gerilimi böler; devre noktaları arasında sabit direnç sağlar.",
+  "visual_hints": "Silindirik gövdede renk bantları (delikli) veya üstü kodlu siyah dikdörtgen (SMD)"
+ },
+ {
+  "code": "transistor",
+  "display_name": "Transistör",
+  "typical_function": "Akım/gerilim kuvvetlendirir veya anahtarlar; sinyal ve güç denetiminin temel taşı.",
+  "visual_hints": "Yarım-daire kesitli plastik gövde (TO-92) veya sekmeli güç paketi (TO-220)"
+ },
+ {
+  "code": "diode",
+  "display_name": "Diyot",
+  "typical_function": "Akımı tek yönde iletir; doğrultma ve koruma devrelerinde kullanılır.",
+  "visual_hints": "Küçük silindir gövdede katot bandı"
+ },
+ {
+  "code": "inductor",
+  "display_name": "Bobin / İndüktör",
+  "typical_function": "Manyetik alanda enerji depolar; süzgeç ve güç dönüştürücülerde kullanılır.",
+  "visual_hints": "Sarımlı bakır tel, toroid veya fıçı gövde"
+ },
+ {
+  "code": "crystal",
+  "display_name": "Kristal / Osilatör",
+  "typical_function": "Sabit frekansta salınım üretir; mikrodenetleyici saat kaynağıdır.",
+  "visual_hints": "Parlak metal oval/dikdörtgen kapak, üstünde frekans yazısı"
+ },
+ {
+  "code": "potentiometer",
+  "display_name": "Potansiyometre",
+  "typical_function": "Ayarlanabilir direnç; ses seviyesi ve kalibrasyon ayarlarında kullanılır.",
+  "visual_hints": "Döner mil veya vida ayarlı kutu gövde"
+ },
+ {
+  "code": "fuse",
+  "display_name": "Sigorta",
+  "typical_function": "Aşırı akımda devreyi keserek kartı korur.",
+  "visual_hints": "Cam/seramik tüp veya küçük SMD kutu"
+ }
+]

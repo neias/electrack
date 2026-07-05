@@ -1,0 +1,2515 @@
+[
+ {
+  "part_number": "LM358",
+  "match_pattern": "^LM358",
+  "type_code": "ic",
+  "description": "Çift işlemsel kuvvetlendirici (op-amp), tek besleme",
+  "pinout": [
+   {
+    "package": "DIP-8 / SO-8",
+    "pins": [
+     [
+      "1",
+      "OUT1",
+      "1. op-amp çıkışı"
+     ],
+     [
+      "2",
+      "IN1−",
+      "1. op-amp eviren giriş"
+     ],
+     [
+      "3",
+      "IN1+",
+      "1. op-amp evirmeyen giriş"
+     ],
+     [
+      "4",
+      "GND/V−",
+      "Toprak veya negatif besleme"
+     ],
+     [
+      "5",
+      "IN2+",
+      "2. op-amp evirmeyen giriş"
+     ],
+     [
+      "6",
+      "IN2−",
+      "2. op-amp eviren giriş"
+     ],
+     [
+      "7",
+      "OUT2",
+      "2. op-amp çıkışı"
+     ],
+     [
+      "8",
+      "V+",
+      "Pozitif besleme"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "LM324",
+  "match_pattern": "^LM324",
+  "type_code": "ic",
+  "description": "Dörtlü işlemsel kuvvetlendirici (op-amp)",
+  "pinout": [
+   {
+    "package": "DIP-14 / SO-14",
+    "pins": [
+     [
+      "1",
+      "OUT1",
+      "1. op-amp çıkışı"
+     ],
+     [
+      "2",
+      "IN1−",
+      "1. eviren giriş"
+     ],
+     [
+      "3",
+      "IN1+",
+      "1. evirmeyen giriş"
+     ],
+     [
+      "4",
+      "V+",
+      "Pozitif besleme"
+     ],
+     [
+      "5",
+      "IN2+",
+      "2. evirmeyen giriş"
+     ],
+     [
+      "6",
+      "IN2−",
+      "2. eviren giriş"
+     ],
+     [
+      "7",
+      "OUT2",
+      "2. op-amp çıkışı"
+     ],
+     [
+      "8",
+      "OUT3",
+      "3. op-amp çıkışı"
+     ],
+     [
+      "9",
+      "IN3−",
+      "3. eviren giriş"
+     ],
+     [
+      "10",
+      "IN3+",
+      "3. evirmeyen giriş"
+     ],
+     [
+      "11",
+      "GND/V−",
+      "Toprak veya negatif besleme"
+     ],
+     [
+      "12",
+      "IN4+",
+      "4. evirmeyen giriş"
+     ],
+     [
+      "13",
+      "IN4−",
+      "4. eviren giriş"
+     ],
+     [
+      "14",
+      "OUT4",
+      "4. op-amp çıkışı"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "LM741",
+  "match_pattern": "^(LM|UA)?741",
+  "type_code": "ic",
+  "description": "Tek işlemsel kuvvetlendirici (klasik op-amp)"
+ },
+ {
+  "part_number": "TL071",
+  "match_pattern": "^TL071",
+  "type_code": "ic",
+  "description": "Düşük gürültülü JFET girişli op-amp (tekli)"
+ },
+ {
+  "part_number": "TL072",
+  "match_pattern": "^TL072",
+  "type_code": "ic",
+  "description": "Düşük gürültülü JFET girişli op-amp (çiftli)"
+ },
+ {
+  "part_number": "TL074",
+  "match_pattern": "^TL074",
+  "type_code": "ic",
+  "description": "Düşük gürültülü JFET girişli op-amp (dörtlü)"
+ },
+ {
+  "part_number": "TL081",
+  "match_pattern": "^TL08[124]",
+  "type_code": "ic",
+  "description": "JFET girişli op-amp ailesi (TL081/2/4)"
+ },
+ {
+  "part_number": "NE5532",
+  "match_pattern": "^NE5532",
+  "type_code": "ic",
+  "description": "Düşük gürültülü ses op-amp'ı (çiftli)"
+ },
+ {
+  "part_number": "LM393",
+  "match_pattern": "^LM393",
+  "type_code": "ic",
+  "description": "Çift gerilim karşılaştırıcı (comparator)"
+ },
+ {
+  "part_number": "LM339",
+  "match_pattern": "^LM339",
+  "type_code": "ic",
+  "description": "Dörtlü gerilim karşılaştırıcı"
+ },
+ {
+  "part_number": "LM311",
+  "match_pattern": "^LM311",
+  "type_code": "ic",
+  "description": "Tek gerilim karşılaştırıcı"
+ },
+ {
+  "part_number": "TL431",
+  "match_pattern": "^TL431",
+  "type_code": "ic",
+  "description": "Programlanabilir şönt gerilim referansı",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "REF",
+      "Referans girişi"
+     ],
+     [
+      "2",
+      "A",
+      "Anot"
+     ],
+     [
+      "3",
+      "K",
+      "Katot"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "NE555",
+  "match_pattern": "^(NE|SA|SE)?555(?![0-9])",
+  "type_code": "ic",
+  "description": "555 zamanlayıcı — osilatör/zamanlama devreleri",
+  "pinout": [
+   {
+    "package": "DIP-8",
+    "pins": [
+     [
+      "1",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "2",
+      "TRIG",
+      "Tetikleme — 1/3 Vcc altına inince çıkış yükselir"
+     ],
+     [
+      "3",
+      "OUT",
+      "Çıkış"
+     ],
+     [
+      "4",
+      "RESET",
+      "Sıfırlama (aktif düşük; kullanılmıyorsa Vcc'ye bağlanır)"
+     ],
+     [
+      "5",
+      "CTRL",
+      "Kontrol gerilimi (2/3 Vcc; genelde 10nF ile toprağa)"
+     ],
+     [
+      "6",
+      "THR",
+      "Eşik — 2/3 Vcc üstüne çıkınca çıkış düşer"
+     ],
+     [
+      "7",
+      "DISCH",
+      "Boşaltma — zamanlama kondansatörünü boşaltır"
+     ],
+     [
+      "8",
+      "VCC",
+      "Besleme (+4.5…16V)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "NE556",
+  "match_pattern": "^(NE|SA)?556(?![0-9])",
+  "type_code": "ic",
+  "description": "Çift 555 zamanlayıcı"
+ },
+ {
+  "part_number": "CD4017",
+  "match_pattern": "^(CD|HEF|HCF)?4017",
+  "type_code": "ic",
+  "description": "CMOS onlu sayıcı/dağıtıcı (dekad sayıcı)"
+ },
+ {
+  "part_number": "CD4011",
+  "match_pattern": "^(CD|HEF|HCF)?4011",
+  "type_code": "ic",
+  "description": "CMOS dörtlü NAND kapısı"
+ },
+ {
+  "part_number": "CD4066",
+  "match_pattern": "^(CD|HEF|HCF)?4066",
+  "type_code": "ic",
+  "description": "CMOS dörtlü analog anahtar"
+ },
+ {
+  "part_number": "CD4051",
+  "match_pattern": "^(CD|HEF|HCF)?4051",
+  "type_code": "ic",
+  "description": "CMOS 8 kanallı analog çoklayıcı"
+ },
+ {
+  "part_number": "74HC00",
+  "match_pattern": "^74(HC|HCT|LS)?00(?![0-9])",
+  "type_code": "ic",
+  "description": "Dörtlü NAND kapısı (74xx lojik)"
+ },
+ {
+  "part_number": "74HC04",
+  "match_pattern": "^74(HC|HCT|LS)?04(?![0-9])",
+  "type_code": "ic",
+  "description": "Altılı evirici (74xx lojik)"
+ },
+ {
+  "part_number": "74HC14",
+  "match_pattern": "^74(HC|HCT|LS)?14(?![0-9])",
+  "type_code": "ic",
+  "description": "Altılı Schmitt tetiklemeli evirici"
+ },
+ {
+  "part_number": "74HC08",
+  "match_pattern": "^74(HC|HCT|LS)?08(?![0-9])",
+  "type_code": "ic",
+  "description": "Dörtlü AND kapısı"
+ },
+ {
+  "part_number": "74HC74",
+  "match_pattern": "^74(HC|HCT|LS)?74(?![0-9])",
+  "type_code": "ic",
+  "description": "Çift D flip-flop"
+ },
+ {
+  "part_number": "74HC138",
+  "match_pattern": "^74(HC|HCT|LS)?138",
+  "type_code": "ic",
+  "description": "3'ten 8'e satır çözücü (decoder)"
+ },
+ {
+  "part_number": "74HC164",
+  "match_pattern": "^74(HC|HCT|LS)?164",
+  "type_code": "ic",
+  "description": "8-bit seri-giriş kaydırmalı yazmaç"
+ },
+ {
+  "part_number": "74HC245",
+  "match_pattern": "^74(HC|HCT|LS)?245",
+  "type_code": "ic",
+  "description": "8-bit çift yönlü veriyolu sürücüsü"
+ },
+ {
+  "part_number": "74HC373",
+  "match_pattern": "^74(HC|HCT|LS)?373",
+  "type_code": "ic",
+  "description": "8-bit şeffaf mandal (latch)"
+ },
+ {
+  "part_number": "74HC595",
+  "match_pattern": "^74(HC|HCT|LS)?595",
+  "type_code": "ic",
+  "description": "8-bit kaydırmalı yazmaç (shift register)",
+  "pinout": [
+   {
+    "package": "DIP-16",
+    "pins": [
+     [
+      "1-7",
+      "QB-QH",
+      "Paralel çıkışlar 2-8"
+     ],
+     [
+      "8",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "9",
+      "QH'",
+      "Seri çıkış (zincirleme için sonraki 595'in SER'ine)"
+     ],
+     [
+      "10",
+      "SRCLR",
+      "Kaydırmalı yazmacı temizle (aktif düşük)"
+     ],
+     [
+      "11",
+      "SRCLK",
+      "Kaydırma saati (veri girişi için)"
+     ],
+     [
+      "12",
+      "RCLK",
+      "Mandal saati (çıkışlara aktar)"
+     ],
+     [
+      "13",
+      "OE",
+      "Çıkış etkinleştirme (aktif düşük)"
+     ],
+     [
+      "14",
+      "SER",
+      "Seri veri girişi"
+     ],
+     [
+      "15",
+      "QA",
+      "Paralel çıkış 1"
+     ],
+     [
+      "16",
+      "VCC",
+      "Besleme (+2…6V)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "ATmega328P",
+  "match_pattern": "^ATMEGA328",
+  "type_code": "ic",
+  "description": "8-bit AVR mikrodenetleyici (Arduino Uno çekirdeği)"
+ },
+ {
+  "part_number": "ATmega2560",
+  "match_pattern": "^ATMEGA2560",
+  "type_code": "ic",
+  "description": "8-bit AVR mikrodenetleyici (Arduino Mega)"
+ },
+ {
+  "part_number": "ATmega32U4",
+  "match_pattern": "^ATMEGA32U4",
+  "type_code": "ic",
+  "description": "USB'li 8-bit AVR (Arduino Leonardo/Micro)"
+ },
+ {
+  "part_number": "ATtiny85",
+  "match_pattern": "^ATTINY85",
+  "type_code": "ic",
+  "description": "Küçük 8-bit AVR mikrodenetleyici"
+ },
+ {
+  "part_number": "ESP32",
+  "match_pattern": "^ESP32",
+  "type_code": "ic",
+  "description": "Wi-Fi/BT içeren mikrodenetleyici (Espressif)"
+ },
+ {
+  "part_number": "ESP8266",
+  "match_pattern": "^ESP8266",
+  "type_code": "ic",
+  "description": "Wi-Fi mikrodenetleyicisi (Espressif)"
+ },
+ {
+  "part_number": "STM32F103",
+  "match_pattern": "^STM32F103",
+  "type_code": "ic",
+  "description": "32-bit ARM Cortex-M3 mikrodenetleyici (Blue Pill)"
+ },
+ {
+  "part_number": "STM32F4",
+  "match_pattern": "^STM32F4",
+  "type_code": "ic",
+  "description": "32-bit ARM Cortex-M4 mikrodenetleyici ailesi"
+ },
+ {
+  "part_number": "STM32",
+  "match_pattern": "^STM32",
+  "type_code": "ic",
+  "description": "32-bit ARM Cortex-M mikrodenetleyici (STM32 ailesi)"
+ },
+ {
+  "part_number": "PIC16F877A",
+  "match_pattern": "^PIC16F877",
+  "type_code": "ic",
+  "description": "8-bit PIC mikrodenetleyici"
+ },
+ {
+  "part_number": "PIC16F628A",
+  "match_pattern": "^PIC16F628",
+  "type_code": "ic",
+  "description": "8-bit PIC mikrodenetleyici"
+ },
+ {
+  "part_number": "RP2040",
+  "match_pattern": "^RP2040",
+  "type_code": "ic",
+  "description": "Çift çekirdek ARM M0+ (Raspberry Pi Pico)"
+ },
+ {
+  "part_number": "CH340",
+  "match_pattern": "^CH340",
+  "type_code": "ic",
+  "description": "USB–seri (UART) dönüştürücü"
+ },
+ {
+  "part_number": "CP2102",
+  "match_pattern": "^CP210[24]",
+  "type_code": "ic",
+  "description": "USB–seri (UART) dönüştürücü (Silicon Labs)"
+ },
+ {
+  "part_number": "FT232RL",
+  "match_pattern": "^FT232",
+  "type_code": "ic",
+  "description": "USB–seri (UART) dönüştürücü (FTDI)"
+ },
+ {
+  "part_number": "PL2303",
+  "match_pattern": "^PL2303",
+  "type_code": "ic",
+  "description": "USB–seri (UART) dönüştürücü (Prolific)"
+ },
+ {
+  "part_number": "7805",
+  "match_pattern": "^(LM|MC|KA|L|UA)?7805",
+  "type_code": "ic",
+  "description": "+5V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "IN",
+      "Regüle edilmemiş giriş gerilimi"
+     ],
+     [
+      "2",
+      "GND",
+      "Toprak (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli çıkış gerilimi"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "7806",
+  "match_pattern": "^(LM|MC|KA|L|UA)?7806",
+  "type_code": "ic",
+  "description": "+6V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "IN",
+      "Regüle edilmemiş giriş gerilimi"
+     ],
+     [
+      "2",
+      "GND",
+      "Toprak (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli çıkış gerilimi"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "7808",
+  "match_pattern": "^(LM|MC|KA|L|UA)?7808",
+  "type_code": "ic",
+  "description": "+8V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "IN",
+      "Regüle edilmemiş giriş gerilimi"
+     ],
+     [
+      "2",
+      "GND",
+      "Toprak (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli çıkış gerilimi"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "7809",
+  "match_pattern": "^(LM|MC|KA|L|UA)?7809",
+  "type_code": "ic",
+  "description": "+9V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "IN",
+      "Regüle edilmemiş giriş gerilimi"
+     ],
+     [
+      "2",
+      "GND",
+      "Toprak (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli çıkış gerilimi"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "7812",
+  "match_pattern": "^(LM|MC|KA|L|UA)?7812",
+  "type_code": "ic",
+  "description": "+12V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "IN",
+      "Regüle edilmemiş giriş gerilimi"
+     ],
+     [
+      "2",
+      "GND",
+      "Toprak (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli çıkış gerilimi"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "7815",
+  "match_pattern": "^(LM|MC|KA|L|UA)?7815",
+  "type_code": "ic",
+  "description": "+15V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "IN",
+      "Regüle edilmemiş giriş gerilimi"
+     ],
+     [
+      "2",
+      "GND",
+      "Toprak (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli çıkış gerilimi"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "7905",
+  "match_pattern": "^(LM|MC|KA|L)?7905",
+  "type_code": "ic",
+  "description": "-5V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "2",
+      "IN",
+      "Negatif giriş gerilimi (soğutucu plaka IN'e bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli negatif çıkış"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "7912",
+  "match_pattern": "^(LM|MC|KA|L)?7912",
+  "type_code": "ic",
+  "description": "-12V sabit gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "2",
+      "IN",
+      "Negatif giriş gerilimi (soğutucu plaka IN'e bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli negatif çıkış"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "AMS1117",
+  "match_pattern": "^AMS1117",
+  "type_code": "ic",
+  "description": "Düşük düşümlü (LDO) gerilim regülatörü"
+ },
+ {
+  "part_number": "LM1117",
+  "match_pattern": "^(LM|LD)1117",
+  "type_code": "ic",
+  "description": "Düşük düşümlü (LDO) gerilim regülatörü"
+ },
+ {
+  "part_number": "LM317",
+  "match_pattern": "^LM317",
+  "type_code": "ic",
+  "description": "Ayarlanabilir pozitif gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "ADJ",
+      "Çıkış gerilimi ayar girişi"
+     ],
+     [
+      "2",
+      "OUT",
+      "Regüleli çıkış (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "IN",
+      "Regüle edilmemiş giriş"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "LM337",
+  "match_pattern": "^LM337",
+  "type_code": "ic",
+  "description": "Ayarlanabilir negatif gerilim regülatörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "ADJ",
+      "Çıkış gerilimi ayar girişi"
+     ],
+     [
+      "2",
+      "IN",
+      "Negatif giriş (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "OUT",
+      "Regüleli negatif çıkış"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "LM2596",
+  "match_pattern": "^LM2596",
+  "type_code": "ic",
+  "description": "Düşürücü (buck) anahtarlamalı regülatör"
+ },
+ {
+  "part_number": "MC34063",
+  "match_pattern": "^MC34063",
+  "type_code": "ic",
+  "description": "Anahtarlamalı regülatör denetleyicisi"
+ },
+ {
+  "part_number": "MP1584",
+  "match_pattern": "^MP1584",
+  "type_code": "ic",
+  "description": "Yüksek frekanslı düşürücü (buck) dönüştürücü"
+ },
+ {
+  "part_number": "XL4015",
+  "match_pattern": "^XL4015",
+  "type_code": "ic",
+  "description": "5A düşürücü (buck) DC-DC dönüştürücü"
+ },
+ {
+  "part_number": "TDA7056A",
+  "match_pattern": "^TDA7056",
+  "type_code": "ic",
+  "description": "3W mono ses kuvvetlendiricisi (BTL çıkış)",
+  "pinout": [
+   {
+    "package": "SIL-9 (TDA7056A)",
+    "pins": [
+     [
+      "1",
+      "n.c.",
+      "Bağlı değil"
+     ],
+     [
+      "2",
+      "VP",
+      "Pozitif besleme gerilimi"
+     ],
+     [
+      "3",
+      "VI",
+      "Ses sinyal girişi"
+     ],
+     [
+      "4",
+      "GND1",
+      "Sinyal toprağı"
+     ],
+     [
+      "5",
+      "VC",
+      "DC ses seviyesi (volume) kontrolü"
+     ],
+     [
+      "6",
+      "OUT+",
+      "Pozitif hoparlör çıkışı (BTL)"
+     ],
+     [
+      "7",
+      "GND2",
+      "Güç toprağı"
+     ],
+     [
+      "8",
+      "OUT−",
+      "Negatif hoparlör çıkışı (BTL)"
+     ],
+     [
+      "9",
+      "n.c.",
+      "Bağlı değil"
+     ]
+    ]
+   },
+   {
+    "package": "SO20 SMD (TDA7056AT)",
+    "pins": [
+     [
+      "4",
+      "VP",
+      "Pozitif besleme gerilimi"
+     ],
+     [
+      "5",
+      "VI",
+      "Ses sinyal girişi"
+     ],
+     [
+      "6",
+      "GND1",
+      "Sinyal toprağı"
+     ],
+     [
+      "7",
+      "VC",
+      "DC ses seviyesi (volume) kontrolü"
+     ],
+     [
+      "14",
+      "OUT+",
+      "Pozitif hoparlör çıkışı (BTL)"
+     ],
+     [
+      "15",
+      "GND2",
+      "Güç toprağı"
+     ],
+     [
+      "17",
+      "OUT−",
+      "Negatif hoparlör çıkışı (BTL)"
+     ],
+     [
+      "1-3, 8-13, 16, 18-20",
+      "n.c.",
+      "Bağlı değil"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TDA2003",
+  "match_pattern": "^TDA2003",
+  "type_code": "ic",
+  "description": "10W mono ses kuvvetlendiricisi",
+  "pinout": [
+   {
+    "package": "Pentawatt-5",
+    "pins": [
+     [
+      "1",
+      "IN+",
+      "Evirmeyen giriş (ses sinyali)"
+     ],
+     [
+      "2",
+      "IN−",
+      "Eviren giriş (geri besleme)"
+     ],
+     [
+      "3",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "4",
+      "OUT",
+      "Hoparlör çıkışı"
+     ],
+     [
+      "5",
+      "+VS",
+      "Pozitif besleme"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TDA2005",
+  "match_pattern": "^TDA2005",
+  "type_code": "ic",
+  "description": "20W stereo/köprü ses kuvvetlendiricisi"
+ },
+ {
+  "part_number": "TDA2030",
+  "match_pattern": "^TDA2030",
+  "type_code": "ic",
+  "description": "14W hi-fi ses kuvvetlendiricisi",
+  "pinout": [
+   {
+    "package": "Pentawatt-5",
+    "pins": [
+     [
+      "1",
+      "IN+",
+      "Evirmeyen giriş (ses sinyali)"
+     ],
+     [
+      "2",
+      "IN−",
+      "Eviren giriş (geri besleme)"
+     ],
+     [
+      "3",
+      "−VS",
+      "Negatif besleme / toprak"
+     ],
+     [
+      "4",
+      "OUT",
+      "Hoparlör çıkışı"
+     ],
+     [
+      "5",
+      "+VS",
+      "Pozitif besleme"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TDA2050",
+  "match_pattern": "^TDA2050",
+  "type_code": "ic",
+  "description": "32W hi-fi ses kuvvetlendiricisi",
+  "pinout": [
+   {
+    "package": "Pentawatt-5",
+    "pins": [
+     [
+      "1",
+      "IN+",
+      "Evirmeyen giriş (ses sinyali)"
+     ],
+     [
+      "2",
+      "IN−",
+      "Eviren giriş (geri besleme)"
+     ],
+     [
+      "3",
+      "−VS",
+      "Negatif besleme"
+     ],
+     [
+      "4",
+      "OUT",
+      "Hoparlör çıkışı"
+     ],
+     [
+      "5",
+      "+VS",
+      "Pozitif besleme"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TDA7294",
+  "match_pattern": "^TDA7294",
+  "type_code": "ic",
+  "description": "100W DMOS ses kuvvetlendiricisi"
+ },
+ {
+  "part_number": "TDA7297",
+  "match_pattern": "^TDA7297",
+  "type_code": "ic",
+  "description": "2×15W stereo ses kuvvetlendiricisi"
+ },
+ {
+  "part_number": "LM386",
+  "match_pattern": "^LM386",
+  "type_code": "ic",
+  "description": "Düşük güçlü ses kuvvetlendiricisi",
+  "pinout": [
+   {
+    "package": "DIP-8",
+    "pins": [
+     [
+      "1",
+      "GAIN",
+      "Kazanç ayarı (8. pinle birlikte; boşta kazanç 20)"
+     ],
+     [
+      "2",
+      "IN−",
+      "Eviren giriş (genelde toprağa)"
+     ],
+     [
+      "3",
+      "IN+",
+      "Evirmeyen giriş (ses sinyali)"
+     ],
+     [
+      "4",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "5",
+      "OUT",
+      "Hoparlör çıkışı"
+     ],
+     [
+      "6",
+      "VS",
+      "Besleme (+4…12V)"
+     ],
+     [
+      "7",
+      "BYPASS",
+      "Besleme süzme (kondansatörle toprağa)"
+     ],
+     [
+      "8",
+      "GAIN",
+      "Kazanç ayarı (1. pinle birlikte)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "PAM8403",
+  "match_pattern": "^PAM8403",
+  "type_code": "ic",
+  "description": "2×3W D-sınıfı stereo ses kuvvetlendiricisi"
+ },
+ {
+  "part_number": "TPA3110",
+  "match_pattern": "^TPA3110",
+  "type_code": "ic",
+  "description": "2×15W D-sınıfı ses kuvvetlendiricisi"
+ },
+ {
+  "part_number": "PCM5102",
+  "match_pattern": "^PCM5102",
+  "type_code": "ic",
+  "description": "Stereo DAC (I2S ses çıkışı)"
+ },
+ {
+  "part_number": "L293D",
+  "match_pattern": "^L293",
+  "type_code": "ic",
+  "description": "Dört yarım-köprü motor sürücüsü",
+  "pinout": [
+   {
+    "package": "DIP-16",
+    "pins": [
+     [
+      "1",
+      "EN1",
+      "1-2 kanal etkinleştirme (PWM buraya)"
+     ],
+     [
+      "2",
+      "IN1",
+      "1. çıkış denetim girişi"
+     ],
+     [
+      "3",
+      "OUT1",
+      "Motor çıkışı 1"
+     ],
+     [
+      "4, 5",
+      "GND",
+      "Toprak (ısı kaçışı)"
+     ],
+     [
+      "6",
+      "OUT2",
+      "Motor çıkışı 2"
+     ],
+     [
+      "7",
+      "IN2",
+      "2. çıkış denetim girişi"
+     ],
+     [
+      "8",
+      "VS",
+      "Motor besleme gerilimi (+4.5…36V)"
+     ],
+     [
+      "9",
+      "EN2",
+      "3-4 kanal etkinleştirme"
+     ],
+     [
+      "10",
+      "IN3",
+      "3. çıkış denetim girişi"
+     ],
+     [
+      "11",
+      "OUT3",
+      "Motor çıkışı 3"
+     ],
+     [
+      "12, 13",
+      "GND",
+      "Toprak (ısı kaçışı)"
+     ],
+     [
+      "14",
+      "OUT4",
+      "Motor çıkışı 4"
+     ],
+     [
+      "15",
+      "IN4",
+      "4. çıkış denetim girişi"
+     ],
+     [
+      "16",
+      "VSS",
+      "Lojik besleme (+5V)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "L298N",
+  "match_pattern": "^L298",
+  "type_code": "ic",
+  "description": "Çift tam-köprü (H-bridge) motor sürücüsü"
+ },
+ {
+  "part_number": "ULN2003",
+  "match_pattern": "^ULN2003",
+  "type_code": "ic",
+  "description": "7'li Darlington transistör sürücü dizisi",
+  "pinout": [
+   {
+    "package": "DIP-16",
+    "pins": [
+     [
+      "1-7",
+      "IN1-IN7",
+      "Sürücü girişleri (lojik seviye)"
+     ],
+     [
+      "8",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "9",
+      "COM",
+      "Serbest diyot ortak ucu (endüktif yükte besleme +'ya)"
+     ],
+     [
+      "10-16",
+      "OUT7-OUT1",
+      "Açık kolektör çıkışlar (girişin tersi sırada)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "ULN2803",
+  "match_pattern": "^ULN2803",
+  "type_code": "ic",
+  "description": "8'li Darlington transistör sürücü dizisi"
+ },
+ {
+  "part_number": "A4988",
+  "match_pattern": "^A4988",
+  "type_code": "ic",
+  "description": "Step motor sürücüsü (mikro-adımlı)"
+ },
+ {
+  "part_number": "DRV8825",
+  "match_pattern": "^DRV8825",
+  "type_code": "ic",
+  "description": "Step motor sürücüsü (mikro-adımlı)"
+ },
+ {
+  "part_number": "TB6612FNG",
+  "match_pattern": "^TB6612",
+  "type_code": "ic",
+  "description": "Çift DC motor sürücüsü"
+ },
+ {
+  "part_number": "24C32",
+  "match_pattern": "^(AT|M)?24(LC|C|AA)\\d{2,3}",
+  "type_code": "ic",
+  "description": "I2C seri EEPROM (24Cxx ailesi)"
+ },
+ {
+  "part_number": "W25Q64",
+  "match_pattern": "^(W)?25Q\\d{2,3}",
+  "type_code": "ic",
+  "description": "SPI NOR flash bellek (25Qxx ailesi)"
+ },
+ {
+  "part_number": "93C46",
+  "match_pattern": "^93(LC|C)46",
+  "type_code": "ic",
+  "description": "Microwire seri EEPROM"
+ },
+ {
+  "part_number": "MAX232",
+  "match_pattern": "^MAX232",
+  "type_code": "ic",
+  "description": "RS-232 seviye dönüştürücü"
+ },
+ {
+  "part_number": "MAX485",
+  "match_pattern": "^MAX485",
+  "type_code": "ic",
+  "description": "RS-485 alıcı-verici"
+ },
+ {
+  "part_number": "MAX7219",
+  "match_pattern": "^MAX7219",
+  "type_code": "ic",
+  "description": "8 haneli LED gösterge / 8×8 matris sürücüsü"
+ },
+ {
+  "part_number": "DS1307",
+  "match_pattern": "^DS1307",
+  "type_code": "ic",
+  "description": "I2C gerçek zaman saati (RTC)"
+ },
+ {
+  "part_number": "DS3231",
+  "match_pattern": "^DS3231",
+  "type_code": "ic",
+  "description": "Sıcaklık dengelemeli hassas RTC"
+ },
+ {
+  "part_number": "DS18B20",
+  "match_pattern": "^DS18B20",
+  "type_code": "ic",
+  "description": "1-Wire dijital sıcaklık sensörü",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "GND",
+      "Toprak"
+     ],
+     [
+      "2",
+      "DQ",
+      "1-Wire veri hattı (4.7kΩ pull-up gerekir)"
+     ],
+     [
+      "3",
+      "VDD",
+      "Besleme (+3…5.5V)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "PCF8574",
+  "match_pattern": "^PCF8574",
+  "type_code": "ic",
+  "description": "I2C 8-bit port genişletici"
+ },
+ {
+  "part_number": "PCF8563",
+  "match_pattern": "^PCF8563",
+  "type_code": "ic",
+  "description": "I2C gerçek zaman saati (RTC)"
+ },
+ {
+  "part_number": "MCP2515",
+  "match_pattern": "^MCP2515",
+  "type_code": "ic",
+  "description": "CAN veriyolu denetleyicisi"
+ },
+ {
+  "part_number": "MCP3008",
+  "match_pattern": "^MCP3008",
+  "type_code": "ic",
+  "description": "8 kanallı 10-bit SPI ADC"
+ },
+ {
+  "part_number": "ADS1115",
+  "match_pattern": "^ADS1115",
+  "type_code": "ic",
+  "description": "4 kanallı 16-bit I2C ADC"
+ },
+ {
+  "part_number": "LM35",
+  "match_pattern": "^LM35(?![0-9])",
+  "type_code": "ic",
+  "description": "Analog sıcaklık sensörü (°C başına 10mV)",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "+VS",
+      "Besleme (+4…30V)"
+     ],
+     [
+      "2",
+      "OUT",
+      "Analog çıkış (10mV/°C)"
+     ],
+     [
+      "3",
+      "GND",
+      "Toprak"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "MPU6050",
+  "match_pattern": "^MPU.?6050",
+  "type_code": "ic",
+  "description": "6 eksenli ivmeölçer + jiroskop (I2C)"
+ },
+ {
+  "part_number": "BME280",
+  "match_pattern": "^BM[EP]280",
+  "type_code": "ic",
+  "description": "Basınç/sıcaklık/nem sensörü (I2C/SPI)"
+ },
+ {
+  "part_number": "WS2812",
+  "match_pattern": "^WS2812",
+  "type_code": "led",
+  "description": "Adreslenebilir RGB LED (NeoPixel)"
+ },
+ {
+  "part_number": "TM1637",
+  "match_pattern": "^TM1637",
+  "type_code": "ic",
+  "description": "4 haneli 7-segment gösterge sürücüsü"
+ },
+ {
+  "part_number": "PC817",
+  "match_pattern": "^PC817",
+  "type_code": "ic",
+  "description": "Tek kanal optokuplör (transistör çıkışlı)",
+  "pinout": [
+   {
+    "package": "DIP-4",
+    "pins": [
+     [
+      "1",
+      "A",
+      "LED anodu (giriş +)"
+     ],
+     [
+      "2",
+      "K",
+      "LED katodu (giriş −)"
+     ],
+     [
+      "3",
+      "E",
+      "Fototransistör emiteri (çıkış)"
+     ],
+     [
+      "4",
+      "C",
+      "Fototransistör kolektörü (çıkış)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "4N35",
+  "match_pattern": "^4N3[567]",
+  "type_code": "ic",
+  "description": "Optokuplör (transistör çıkışlı)",
+  "pinout": [
+   {
+    "package": "DIP-6",
+    "pins": [
+     [
+      "1",
+      "A",
+      "LED anodu"
+     ],
+     [
+      "2",
+      "K",
+      "LED katodu"
+     ],
+     [
+      "3",
+      "n.c.",
+      "Bağlı değil"
+     ],
+     [
+      "4",
+      "E",
+      "Fototransistör emiteri"
+     ],
+     [
+      "5",
+      "C",
+      "Fototransistör kolektörü"
+     ],
+     [
+      "6",
+      "B",
+      "Fototransistör beyzi (genelde boş bırakılır)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "6N137",
+  "match_pattern": "^6N137",
+  "type_code": "ic",
+  "description": "Yüksek hızlı optokuplör (lojik çıkışlı)"
+ },
+ {
+  "part_number": "MOC3021",
+  "match_pattern": "^MOC30[24]1",
+  "type_code": "ic",
+  "description": "Triyak sürücü optokuplör",
+  "pinout": [
+   {
+    "package": "DIP-6",
+    "pins": [
+     [
+      "1",
+      "A",
+      "LED anodu"
+     ],
+     [
+      "2",
+      "K",
+      "LED katodu"
+     ],
+     [
+      "3",
+      "n.c.",
+      "Bağlı değil"
+     ],
+     [
+      "4",
+      "MT",
+      "Triyak ana ucu"
+     ],
+     [
+      "5",
+      "n.c.",
+      "Bağlamayın (substrat)"
+     ],
+     [
+      "6",
+      "MT",
+      "Triyak ana ucu"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "1N4148",
+  "match_pattern": "^1N4148",
+  "type_code": "diode",
+  "description": "Küçük sinyal anahtarlama diyodu",
+  "pinout": [
+   {
+    "package": "DO-35",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "1N4007",
+  "match_pattern": "^1N400[1-7]",
+  "type_code": "diode",
+  "description": "1N400x doğrultucu diyot ailesi (50–1000V)",
+  "pinout": [
+   {
+    "package": "DO-41",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "1N5399",
+  "match_pattern": "^1N539[0-9]",
+  "type_code": "diode",
+  "description": "1.5A doğrultucu diyot ailesi",
+  "pinout": [
+   {
+    "package": "DO-15",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "1N5408",
+  "match_pattern": "^1N540[0-8]",
+  "type_code": "diode",
+  "description": "3A doğrultucu diyot ailesi",
+  "pinout": [
+   {
+    "package": "DO-201",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "1N5819",
+  "match_pattern": "^1N58(1[7-9])",
+  "type_code": "diode",
+  "description": "1A Schottky diyot — düşük düşüm, hızlı",
+  "pinout": [
+   {
+    "package": "DO-41",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "UF4007",
+  "match_pattern": "^UF400[1-7]",
+  "type_code": "diode",
+  "description": "Hızlı toparlanmalı doğrultucu diyot",
+  "pinout": [
+   {
+    "package": "DO-41",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "M7",
+  "match_pattern": "^M7(?![0-9A-Z])",
+  "type_code": "diode",
+  "description": "SMD 1A doğrultucu diyot (1N4007 eşleniği)",
+  "pinout": [
+   {
+    "package": "SMA (SMD)",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "SS14",
+  "match_pattern": "^SS1[46]",
+  "type_code": "diode",
+  "description": "SMD 1A Schottky diyot",
+  "pinout": [
+   {
+    "package": "SMA (SMD)",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "SS34",
+  "match_pattern": "^SS3[46]",
+  "type_code": "diode",
+  "description": "SMD 3A Schottky diyot",
+  "pinout": [
+   {
+    "package": "SMA (SMD)",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BAT54",
+  "match_pattern": "^BAT54",
+  "type_code": "diode",
+  "description": "SMD Schottky küçük sinyal diyodu",
+  "pinout": [
+   {
+    "package": "SOT-23",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BAT85",
+  "match_pattern": "^BAT85",
+  "type_code": "diode",
+  "description": "Schottky küçük sinyal diyodu",
+  "pinout": [
+   {
+    "package": "DO-34",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BZX55",
+  "match_pattern": "^BZX(55|79|84)",
+  "type_code": "diode",
+  "description": "Zener diyot ailesi (gerilim referansı)",
+  "pinout": [
+   {
+    "package": "DO-35",
+    "pins": [
+     [
+      "A",
+      "Anot",
+      "Akım giriş ucu (+)"
+     ],
+     [
+      "K",
+      "Katot",
+      "Gövdedeki bantla işaretli uç — akım çıkışı (−)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "2N2222",
+  "match_pattern": "^(2N|PN)2222",
+  "type_code": "transistor",
+  "description": "NPN genel amaçlı transistör",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "E",
+      "Emiter"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "C",
+      "Kolektör"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "2N3904",
+  "match_pattern": "^(2N|MMBT)3904",
+  "type_code": "transistor",
+  "description": "NPN küçük sinyal transistörü",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "E",
+      "Emiter"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "C",
+      "Kolektör"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "2N3906",
+  "match_pattern": "^(2N|MMBT)3906",
+  "type_code": "transistor",
+  "description": "PNP küçük sinyal transistörü",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "E",
+      "Emiter"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "C",
+      "Kolektör"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BC547",
+  "match_pattern": "^BC54[678]",
+  "type_code": "transistor",
+  "description": "NPN küçük sinyal transistör ailesi (BC546-548)",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "C",
+      "Kolektör"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BC557",
+  "match_pattern": "^BC55[678]",
+  "type_code": "transistor",
+  "description": "PNP küçük sinyal transistör ailesi (BC556-558)",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "C",
+      "Kolektör"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BC337",
+  "match_pattern": "^BC337",
+  "type_code": "transistor",
+  "description": "NPN küçük sinyal transistörü (800mA)",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "C",
+      "Kolektör"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BC327",
+  "match_pattern": "^BC327",
+  "type_code": "transistor",
+  "description": "PNP küçük sinyal transistörü (800mA)",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "C",
+      "Kolektör"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BD139",
+  "match_pattern": "^BD139",
+  "type_code": "transistor",
+  "description": "NPN orta güç transistörü",
+  "pinout": [
+   {
+    "package": "TO-126",
+    "pins": [
+     [
+      "1",
+      "E",
+      "Emiter"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör"
+     ],
+     [
+      "3",
+      "B",
+      "Beyz"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "BD140",
+  "match_pattern": "^BD140",
+  "type_code": "transistor",
+  "description": "PNP orta güç transistörü",
+  "pinout": [
+   {
+    "package": "TO-126",
+    "pins": [
+     [
+      "1",
+      "E",
+      "Emiter"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör"
+     ],
+     [
+      "3",
+      "B",
+      "Beyz"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TIP31",
+  "match_pattern": "^TIP31",
+  "type_code": "transistor",
+  "description": "NPN güç transistörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "B",
+      "Beyz"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TIP32",
+  "match_pattern": "^TIP32",
+  "type_code": "transistor",
+  "description": "PNP güç transistörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "B",
+      "Beyz"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TIP41",
+  "match_pattern": "^TIP41",
+  "type_code": "transistor",
+  "description": "NPN güç transistörü (6A)",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "B",
+      "Beyz"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TIP42",
+  "match_pattern": "^TIP42",
+  "type_code": "transistor",
+  "description": "PNP güç transistörü (6A)",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "B",
+      "Beyz"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TIP120",
+  "match_pattern": "^TIP12[012]",
+  "type_code": "transistor",
+  "description": "NPN Darlington güç transistörü ailesi",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "B",
+      "Beyz"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "TIP122",
+  "match_pattern": "^TIP122",
+  "type_code": "transistor",
+  "description": "NPN Darlington güç transistörü",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "B",
+      "Beyz"
+     ],
+     [
+      "2",
+      "C",
+      "Kolektör (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "E",
+      "Emiter"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "S8050",
+  "match_pattern": "^S8050",
+  "type_code": "transistor",
+  "description": "NPN küçük sinyal transistörü (SMD yaygın)",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "E",
+      "Emiter"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "C",
+      "Kolektör"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "S8550",
+  "match_pattern": "^S8550",
+  "type_code": "transistor",
+  "description": "PNP küçük sinyal transistörü (SMD yaygın)",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "E",
+      "Emiter"
+     ],
+     [
+      "2",
+      "B",
+      "Beyz"
+     ],
+     [
+      "3",
+      "C",
+      "Kolektör"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "2N7000",
+  "match_pattern": "^2N7000",
+  "type_code": "transistor",
+  "description": "N-kanal küçük sinyal MOSFET",
+  "pinout": [
+   {
+    "package": "TO-92 (düz yüz önde)",
+    "pins": [
+     [
+      "1",
+      "S",
+      "Source — kaynak"
+     ],
+     [
+      "2",
+      "G",
+      "Gate — kapı"
+     ],
+     [
+      "3",
+      "D",
+      "Drain — akaç"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "IRF540",
+  "match_pattern": "^IRF540",
+  "type_code": "transistor",
+  "description": "N-kanal güç MOSFET (33A)",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "G",
+      "Gate — kapı (sürme girişi)"
+     ],
+     [
+      "2",
+      "D",
+      "Drain — akaç (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "S",
+      "Source — kaynak"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "IRF640",
+  "match_pattern": "^IRF640",
+  "type_code": "transistor",
+  "description": "N-kanal güç MOSFET (18A)",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "G",
+      "Gate — kapı (sürme girişi)"
+     ],
+     [
+      "2",
+      "D",
+      "Drain — akaç (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "S",
+      "Source — kaynak"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "IRF3205",
+  "match_pattern": "^IRF3205",
+  "type_code": "transistor",
+  "description": "N-kanal güç MOSFET (110A, düşük RDS)",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "G",
+      "Gate — kapı (sürme girişi)"
+     ],
+     [
+      "2",
+      "D",
+      "Drain — akaç (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "S",
+      "Source — kaynak"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "IRF9540",
+  "match_pattern": "^IRF9540",
+  "type_code": "transistor",
+  "description": "P-kanal güç MOSFET",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "G",
+      "Gate — kapı (sürme girişi)"
+     ],
+     [
+      "2",
+      "D",
+      "Drain — akaç (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "S",
+      "Source — kaynak"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "IRFZ44N",
+  "match_pattern": "^IRFZ44",
+  "type_code": "transistor",
+  "description": "N-kanal güç MOSFET (49A)",
+  "pinout": [
+   {
+    "package": "TO-220",
+    "pins": [
+     [
+      "1",
+      "G",
+      "Gate — kapı (sürme girişi)"
+     ],
+     [
+      "2",
+      "D",
+      "Drain — akaç (soğutucu plakaya bağlı)"
+     ],
+     [
+      "3",
+      "S",
+      "Source — kaynak"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "part_number": "AO3400",
+  "match_pattern": "^AO3400",
+  "type_code": "transistor",
+  "description": "N-kanal SMD MOSFET (SOT-23)",
+  "pinout": [
+   {
+    "package": "SOT-23",
+    "pins": [
+     [
+      "1",
+      "G",
+      "Gate — kapı"
+     ],
+     [
+      "2",
+      "S",
+      "Source — kaynak"
+     ],
+     [
+      "3",
+      "D",
+      "Drain — akaç"
+     ]
+    ]
+   }
+  ]
+ }
+]
