@@ -47,7 +47,7 @@ class Detector:
         self.type_threshold = type_threshold
         self.iou_threshold = iou_threshold
         self._session = ort.InferenceSession(
-            str(model_path), providers=providers or ["CPUExecutionProvider"]
+            str(model_path), providers=providers or _select_providers(ort)
         )
         self._input_name = self._session.get_inputs()[0].name
         self._size = config.MODEL_INPUT_SIZE
@@ -153,6 +153,25 @@ class Detector:
         # Deterministik sıra: güven azalan, sonra konum
         detections.sort(key=lambda d: (-d.type_confidence, d.bbox))
         return detections
+
+
+def _select_providers(ort) -> list[str]:
+    """Yürütme sağlayıcısı seçimi (T040, research.md R3).
+
+    CPU varsayılandır: M-serisi/orta seviye masaüstünde ölçülen ~45 FPS,
+    15 FPS hedefinin (SC-002) çok üzerinde ve çıktı deterministiktir (G3).
+    `config.ONNX_PREFER_ACCELERATION=True` ise mevcut GPU sağlayıcıları
+    (CUDA/DirectML/CoreML) CPU'nun önüne eklenir.
+    """
+    if not getattr(config, "ONNX_PREFER_ACCELERATION", False):
+        return ["CPUExecutionProvider"]
+    available = set(ort.get_available_providers())
+    preferred = [
+        p
+        for p in ("CUDAExecutionProvider", "DmlExecutionProvider", "CoreMLExecutionProvider")
+        if p in available
+    ]
+    return [*preferred, "CPUExecutionProvider"]
 
 
 def _nms_per_class(

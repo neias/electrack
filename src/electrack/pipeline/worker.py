@@ -186,9 +186,7 @@ class PipelineWorker(QObject):
         if target is None:
             return
         crop = _crop_with_margin(rec.image, target.bbox)
-        threading.Thread(
-            target=self._identify_part, args=(track_id, crop), daemon=True
-        ).start()
+        threading.Thread(target=self._identify_part, args=(track_id, crop), daemon=True).start()
 
     def _identify_part(self, track_id: int, crop: np.ndarray) -> None:
         raw_text: str | None = None

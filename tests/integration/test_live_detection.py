@@ -7,7 +7,6 @@ boş sahnede hayali kutu yok (SC-004), dönen tespitler geçerli ve katalogla e�
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from electrack.catalog.catalog import Catalog
@@ -34,14 +33,16 @@ def test_dark_empty_frame_no_phantom_marks(real_detector, dark_frame):
     assert real_detector.detect(dark_frame) == []
 
 
-def test_synthetic_board_detections_are_valid(real_detector, synthetic_board_frame, catalog_db_path):
+def test_synthetic_board_detections_are_valid(
+    real_detector, synthetic_board_frame, catalog_db_path
+):
     """Dönen her tespit: kare içi bbox, geçerli tür kodu, katalog karşılığı (FR-004)."""
     h, w = synthetic_board_frame.shape[:2]
     catalog = Catalog(catalog_db_path)
     detections = real_detector.detect(synthetic_board_frame)
     for d in detections:  # sentetik görüntüde tespit olmayabilir — olanlar geçerli olmalı
         x, y, bw, bh = d.bbox
-        assert 0 <= x and 0 <= y and x + bw <= w and y + bh <= h and bw > 0 and bh > 0
+        assert x >= 0 and y >= 0 and x + bw <= w and y + bh <= h and bw > 0 and bh > 0
         assert d.type_confidence >= 0.25
         if d.type_id is not None:
             assert d.type_id in CLASS_NAMES
@@ -53,3 +54,14 @@ def test_determinism_on_real_model(real_detector, synthetic_board_frame):
     r1 = real_detector.detect(synthetic_board_frame)
     r2 = real_detector.detect(synthetic_board_frame)
     assert r1 == r2
+
+
+def test_detection_fully_offline(monkeypatch, real_detector, synthetic_board_frame):
+    """S7/FR-016: ağ tamamen engelliyken tespit çalışır — hiçbir ağ isteği yok."""
+    import socket
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("Tespit yolu ağ erişimi denedi — FR-016 ihlali")
+
+    monkeypatch.setattr(socket.socket, "connect", no_network)
+    real_detector.detect(synthetic_board_frame)  # istisnasız tamamlanmalı

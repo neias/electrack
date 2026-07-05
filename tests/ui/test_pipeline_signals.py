@@ -5,9 +5,6 @@ Worker, sahte kamera/detektör ile kurulur; sinyaller qtbot ile doğrulanır.
 
 from __future__ import annotations
 
-import numpy as np
-import pytest
-
 from electrack.capture.camera_source import CameraError
 from electrack.detection.detector import Detection
 from electrack.pipeline.worker import PipelineWorker
@@ -64,9 +61,11 @@ def test_t2_capacity_exceeded_on_dense_scene(qtbot, blank_frame):
     ]
     worker = make_worker(FakeCamera(blank_frame), FakeDetector(dense))
     worker._open()
-    with qtbot.waitSignal(worker.capacity_exceeded, timeout=1000) as cap_sig:
-        with qtbot.waitSignal(worker.frame_ready, timeout=1000) as frame_sig:
-            worker.process_one_frame()
+    with (
+        qtbot.waitSignal(worker.capacity_exceeded, timeout=1000) as cap_sig,
+        qtbot.waitSignal(worker.frame_ready, timeout=1000) as frame_sig,
+    ):
+        worker.process_one_frame()
     assert cap_sig.args[0] is True
     rec = frame_sig.args[0]
     assert rec.capacity_exceeded is True

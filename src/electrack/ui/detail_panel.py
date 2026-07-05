@@ -1,0 +1,92 @@
+"""Komponent detay paneli (T032, T034) — FR-009, FR-010, FR-011.
+
+Seçilen komponentin türü, tipik işlevi ve (mümkünse) spesifik parça numarası.
+Parça no. belirlenemediğinde bunu AÇIKÇA söyler; okunan ham metin varsa gösterir.
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
+
+from electrack.catalog.catalog import Catalog
+from electrack.core.component import DetectedComponent
+from electrack.pipeline.worker import PartIdentification
+
+_TITLE_STYLE = "font-size: 16px; font-weight: 700;"
+_MUTED_STYLE = "color: #888;"
+
+
+class DetailPanel(QWidget):
+    def __init__(self, catalog: Catalog, parent=None):
+        super().__init__(parent)
+        self._catalog = catalog
+        self.setMinimumWidth(260)
+
+        layout = QVBoxLayout(self)
+        layout.setAlignment(Qt.AlignTop)
+        self._title = QLabel("Komponent seçilmedi")
+        self._title.setStyleSheet(_TITLE_STYLE)
+        self._title.setWordWrap(True)
+        self._confidence = QLabel("")
+        self._confidence.setStyleSheet(_MUTED_STYLE)
+        divider = QFrame()
+        divider.setFrameShape(QFrame.HLine)
+        self._function = QLabel("")
+        self._function.setWordWrap(True)
+        self._part = QLabel("")
+        self._part.setWordWrap(True)
+        self._part.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self._hint = QLabel("Detay için canlı görüntüde bir işarete tıklayın.")
+        self._hint.setStyleSheet(_MUTED_STYLE)
+        self._hint.setWordWrap(True)
+
+        for w in (self._title, self._confidence, divider, self._function, self._part, self._hint):
+            layout.addWidget(w)
+
+    # --- durumlar ------------------------------------------------------------
+
+    def clear_selection(self) -> None:
+        self._title.setText("Komponent seçilmedi")
+        self._confidence.setText("")
+        self._function.setText("")
+        self._part.setText("")
+        self._hint.setText("Detay için canlı görüntüde bir işarete tıklayın.")
+
+    def show_component(self, comp: DetectedComponent) -> None:
+        """Seçim anında tür bilgisi — OCR sonucu gelene dek 'okunuyor…' der."""
+        info = self._catalog.get_type(comp.type_id) if comp.type_id else None
+        if info is None:
+            self._title.setText("Bilinmeyen komponent")
+            self._function.setText(
+                "Bu nesne bir komponent olarak algılandı ama türü belirlenemedi (FR-006)."
+            )
+        else:
+            self._title.setText(info.display_name)
+            self._function.setText(info.typical_function)
+        self._confidence.setText(f"Tanıma güveni: %{comp.type_confidence * 100:.0f}")
+        if comp.part_number:
+            self._part.setText(f"<b>Parça no:</b> {comp.part_number}")
+            self._hint.setText("")
+        else:
+            self._part.setText("")
+            self._hint.setText("Üzerindeki işaretleme okunuyor…")
+
+    def show_part_info(self, result: PartIdentification) -> None:
+        """OCR + katalog sonucu (FR-009/FR-011 gösterim kuralları)."""
+        if result.part_number:
+            text = f"<b>Parça no:</b> {result.part_number}"
+            if result.description:
+                text += f"<br>{result.description}"
+            if result.raw_marking_text:
+                text += f"<br><span style='color:#888'>Okunan: {result.raw_marking_text}</span>"
+            self._part.setText(text)
+            self._hint.setText("")
+        elif result.raw_marking_text:
+            # Okundu ama katalogda yok → ham metin + açık bildirim (FR-009)
+            self._part.setText(f"<b>Okunan işaretleme:</b> {result.raw_marking_text}")
+            self._hint.setText("Parça numarası belirlenemedi (katalogda eşleşme yok).")
+        else:
+            # Hiç okunamadı → açıkça belirt (FR-011)
+            self._part.setText("")
+            self._hint.setText("Üzerindeki işaretleme okunamadı.")

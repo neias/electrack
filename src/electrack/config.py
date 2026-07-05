@@ -20,12 +20,12 @@ MODEL_INPUT_SIZE = 640  # kare letterbox — model sözleşmesi (model-io.md)
 
 # --- Sınıf listesi: electrack-model data.yaml `names` sırasıyla birebir ---
 CLASS_NAMES: list[str] = [
-    "ic",         # 0
+    "ic",  # 0
     "capacitor",  # 1
     "connector",  # 2
-    "led",        # 3
-    "resistor",   # 4
-    "transistor", # 5
+    "led",  # 3
+    "resistor",  # 4
+    "transistor",  # 5
 ]
 
 # Model sınıf adı → katalog component_type.code eşlemesi (T017a).
@@ -48,16 +48,19 @@ NMS_IOU_THRESHOLD = 0.45
 # --- Gerçek zamanlılık (SC-002) ---
 TARGET_FPS = 15
 FRAME_CAPACITY = 50  # ~50 komponent üstü zarif bozulma (FR-015)
+# GPU hızlandırma (CUDA/DirectML/CoreML) tercihi — CPU zaten hedefi aşıyor
+# (M-serisi'de ölçülen ~45 FPS); True yapılırsa mevcut GPU sağlayıcısı denenir.
+ONNX_PREFER_ACCELERATION = False
 
 # --- Katalog ---
 CATALOG_DB_PATH = _PKG_DIR / "catalog" / "data" / "catalog.db"
 
 # --- Takip (research.md R4) ---
-TRACKER_IOU_THRESHOLD = 0.3   # kareler arası eşleştirme
-TRACKER_MAX_MISSES = 5        # N ardışık karede eşleşmeyen track düşer
+TRACKER_IOU_THRESHOLD = 0.3  # kareler arası eşleştirme
+TRACKER_MAX_MISSES = 5  # N ardışık karede eşleşmeyen track düşer
 
 # --- Kare kalitesi sezgileri (research.md R8, FR-014) ---
-QUALITY_BRIGHTNESS_LOW = 50.0    # 0-255 ortalama parlaklık
+QUALITY_BRIGHTNESS_LOW = 50.0  # 0-255 ortalama parlaklık
 QUALITY_BRIGHTNESS_HIGH = 215.0
-QUALITY_CONTRAST_LOW = 18.0      # gri seviye std sapması
-QUALITY_MOTION_HIGH = 25.0       # kareler arası ortalama mutlak fark
+QUALITY_CONTRAST_LOW = 18.0  # gri seviye std sapması
+QUALITY_MOTION_HIGH = 25.0  # kareler arası ortalama mutlak fark

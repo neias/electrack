@@ -16,8 +16,8 @@ ComponentState = Literal["tracked", "unknown", "low_confidence"]
 class DetectedComponent:
     track_id: int
     bbox: tuple[int, int, int, int]  # x, y, w, h (piksel, kare içi)
-    type_id: str | None              # katalog component_type.code veya None (bilinmeyen)
-    type_confidence: float           # 0..1
+    type_id: str | None  # katalog component_type.code veya None (bilinmeyen)
+    type_confidence: float  # 0..1
     part_number: str | None = None
     part_confidence: float | None = None
     raw_marking_text: str | None = None

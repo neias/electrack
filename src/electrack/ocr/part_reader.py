@@ -1,0 +1,106 @@
+"""PartReader (T031) — komponent bölgesinden işaretleme okuma, contracts/ocr.md.
+
+Tamamen çevrimdışı, talep-üzerine OCR (research.md R5 — EasyOCR seçildi:
+paketleme PaddleOCR'a göre daha basit). Motor tembel yüklenir; kurulu değilse
+`is_available=False` olur ve UI bunu belirtir — canlı tespit etkilenmez.
+
+Sözleşme: metin okunamazsa `raw_text=None` (G2 — asla uydurma yok); ağ erişimi
+yok (G1 — modeller yerelde paketlenir, `download_enabled=False`).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import cv2
+import numpy as np
+
+from electrack.core.logging import get_logger
+
+log = get_logger("ocr")
+
+_MIN_OCR_CONFIDENCE = 0.30  # altı gürültü sayılır → null (G2)
+
+
+@dataclass(frozen=True)
+class MarkingResult:
+    raw_text: str | None
+    confidence: float
+
+
+class PartReader:
+    def __init__(self, backend=None):
+        """`backend`: read(image) -> list[(text, confidence)] arayüzlü nesne.
+
+        Verilmezse EasyOCR tembel yüklenir (ilk `read_marking` çağrısında).
+        """
+        self._backend = backend
+        self._backend_failed = False
+
+    @property
+    def is_available(self) -> bool:
+        if self._backend is not None:
+            return True
+        if self._backend_failed:
+            return False
+        try:
+            import easyocr  # noqa: F401
+        except ImportError:
+            self._backend_failed = True
+            log.warning(
+                "EasyOCR kurulu değil — parça no. okuma devre dışı. "
+                "Etkinleştirmek için: pip install 'electrack[ocr]'"
+            )
+        return not self._backend_failed
+
+    def _ensure_backend(self):
+        if self._backend is None:
+            import easyocr
+
+            # download_enabled=False: modeller paketten gelir, ağ erişimi yok (G1)
+            self._backend = _EasyOCRBackend(
+                easyocr.Reader(["en"], gpu=False, verbose=False, download_enabled=False)
+            )
+        return self._backend
+
+    def read_marking(self, component_crop: np.ndarray) -> MarkingResult:
+        """Kırpılmış BGR bölgeden ham işaretleme metni (G2, G3 — yan etkisiz)."""
+        if component_crop is None or component_crop.size == 0:
+            return MarkingResult(raw_text=None, confidence=0.0)
+        if not self.is_available:
+            return MarkingResult(raw_text=None, confidence=0.0)
+
+        prepared = _prepare_for_ocr(component_crop)
+        try:
+            results = self._ensure_backend().read(prepared)
+        except Exception:
+            log.exception("OCR motoru hatası")
+            return MarkingResult(raw_text=None, confidence=0.0)
+
+        texts = [(t.strip(), c) for t, c in results if c >= _MIN_OCR_CONFIDENCE and t.strip()]
+        if not texts:
+            return MarkingResult(raw_text=None, confidence=0.0)
+        raw = " ".join(t for t, _ in texts)
+        conf = float(np.mean([c for _, c in texts]))
+        return MarkingResult(raw_text=raw, confidence=round(conf, 3))
+
+
+class _EasyOCRBackend:
+    def __init__(self, reader):
+        self._reader = reader
+
+    def read(self, image: np.ndarray) -> list[tuple[str, float]]:
+        return [(text, float(conf)) for _, text, conf in self._reader.readtext(image)]
+
+
+def _prepare_for_ocr(crop: np.ndarray) -> np.ndarray:
+    """Küçük/az kontrastlı komponent yazıları için ön işleme (research.md R5)."""
+    # Küçük kırpımları büyüt — OCR küçük metinde zayıf
+    h, w = crop.shape[:2]
+    if max(h, w) < 200:
+        scale = 200 / max(h, w)
+        crop = cv2.resize(crop, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_CUBIC)
+    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    # CLAHE: IC üstü düşük kontrastlı lazer yazıları belirginleştirir
+    clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8))
+    return clahe.apply(gray)
