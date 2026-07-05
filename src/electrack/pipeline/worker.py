@@ -71,6 +71,7 @@ class PipelineWorker(QObject):
         self._thread: threading.Thread | None = None
         self._running = False
         self._frozen = False
+        self._rotation = 0  # saat yönünde çeyrek tur sayısı (0-3)
         self._last_advisories: list[str] = []
         self._last_capacity = False
         self._last_frame: RecognitionFrame | None = None
@@ -124,6 +125,10 @@ class PipelineWorker(QObject):
                     "Kamera akışı kesildi. Bağlantıyı kontrol edip yeniden başlatın."
                 )
             return
+        if self._rotation:
+            # Döndürme kareye tespitten ÖNCE uygulanır — overlay, OCR kırpımı ve
+            # dışa aktarma hepsi aynı (döndürülmüş) koordinat uzayında kalır
+            frame = np.ascontiguousarray(np.rot90(frame, -self._rotation))
 
         detections = self._detector.detect(frame)
         if config.ENABLE_AUTO_ZOOM:
@@ -202,6 +207,23 @@ class PipelineWorker(QObject):
             )
             for d in zoomed
         ]
+
+    # --- görüntü döndürme -----------------------------------------------------
+
+    def rotate(self) -> int:
+        """Görüntüyü saat yönünde 90° döndür; yeni açıyı (derece) döndürür.
+
+        Koordinat uzayı değiştiği için takip sıfırlanır. Donmuş moddaysa yeni
+        yönelimli taze bir kare işlenir (donmuş görünüm güncellenir).
+        """
+        self._rotation = (self._rotation + 1) % 4
+        self._tracker.reset()
+        if self._frozen:
+            try:
+                self.process_one_frame()
+            except Exception:
+                log.exception("Döndürme sonrası kare işleme hatası")
+        return self._rotation * 90
 
     # --- dondurma (US3, FR-012) -------------------------------------------
 

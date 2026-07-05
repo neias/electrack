@@ -21,6 +21,7 @@ from electrack.core.logging import get_logger
 log = get_logger("ocr")
 
 _MIN_OCR_CONFIDENCE = 0.30  # altı gürültü sayılır → null (G2)
+_ROTATION_ACCEPT_CONF = 0.60  # bu güvenin üstündeki okuma için diğer yönler denenmez
 
 
 @dataclass(frozen=True)
@@ -91,10 +92,22 @@ class PartReader:
             return MarkingResult(raw_text=None, confidence=0.0)
 
         prepared = _prepare_for_ocr(component_crop)
-        # Önce normal kontrast; HİÇBİR ŞEY okunamazsa ters kontrast denenir.
-        # (İkisini yarıştırmak iyi okumaları bozabiliyor — ters varyant yalnızca
-        # normalin tamamen başarısız olduğu koyu lazer yazılar için yedek.)
-        for variant in (prepared, 255 - prepared):
+        # Yan/ters monte komponentler: 0/90/180/270° denenir, en güvenli okuma
+        # seçilir. Düz yönde yeterince emin okuma (≥ eşik) varsa erken çıkılır —
+        # tipik durumda tek deneme, dönük yazıda en fazla dört.
+        best = MarkingResult(raw_text=None, confidence=0.0)
+        for k in (0, 1, 2, 3):
+            rotated = np.ascontiguousarray(np.rot90(prepared, k))
+            result = self._read_single(rotated)
+            if result.confidence > best.confidence:
+                best = result
+            if best.raw_text and best.confidence >= _ROTATION_ACCEPT_CONF:
+                break
+        return best
+
+    def _read_single(self, image: np.ndarray) -> MarkingResult:
+        """Tek yön için okuma: normal kontrast; tamamen boşsa ters kontrast yedeği."""
+        for variant in (image, 255 - image):
             try:
                 results = self._ensure_backend().read(variant)
             except Exception:

@@ -115,3 +115,46 @@ def test_normal_variant_wins_without_second_pass():
     result = PartReader(backend=backend).read_marking(make_ic_crop())
     assert backend.calls == 1
     assert result.raw_text == "LM358N"
+
+
+class RotationAwareBackend:
+    """Yalnızca dik yönelimde (yükseklik > genişlik → 90° dönmüş) okuyan motor.
+
+    Kırpım yatay (60×160); yazı 90° dönük monte edilmiş komponenti simüle eder:
+    ancak kırpım döndürülünce (160 yüksek × 60 geniş) okunabilir.
+    """
+
+    def read(self, image):
+        if image.shape[0] > image.shape[1]:
+            return [("TDA7056AT", 0.9)]
+        return []
+
+
+def test_rotated_marking_read_via_rotation_variants():
+    """Yan monte komponent: 90/180/270° denenir, dönük yazı okunur."""
+    reader = PartReader(backend=RotationAwareBackend())
+    result = reader.read_marking(make_ic_crop("TDA7056AT"))
+    assert result.raw_text == "TDA7056AT"
+    assert result.confidence == pytest.approx(0.9, abs=1e-3)
+
+
+class UpsideDownBackend:
+    """0°'de düşük güvenli saçma, 180°'de yüksek güvenli okuma dönen motor."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def read(self, image):
+        self.calls += 1
+        if self.calls == 1:
+            return [("1V85OO7", 0.35)]  # baş aşağı yazının bozuk okunması
+        if image.shape == (60, 160) or image.shape[0] < image.shape[1]:
+            return [("LM358N", 0.88)] if self.calls >= 4 else []
+        return []
+
+
+def test_upside_down_marking_higher_confidence_wins():
+    """0°'deki düşük güvenli bozuk okuma yerine 180°'deki emin okuma seçilir."""
+    reader = PartReader(backend=UpsideDownBackend())
+    result = reader.read_marking(make_ic_crop())
+    assert result.raw_text == "LM358N"

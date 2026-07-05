@@ -80,6 +80,13 @@ class MainWindow(QMainWindow):
         self._freeze_action.toggled.connect(self._toggle_freeze)
         toolbar.addAction(self._freeze_action)
 
+        self._rotate_action = QAction("Döndür ⟳", self)
+        self._rotate_action.setToolTip(
+            "Görüntüyü saat yönünde 90° döndür — yan/ters duran kartlarda okuma kolaylaşır"
+        )
+        self._rotate_action.triggered.connect(self._rotate_view)
+        toolbar.addAction(self._rotate_action)
+
         self._export_action = QAction("Dışa aktar", self)
         self._export_action.triggered.connect(self._export_snapshot)
         toolbar.addAction(self._export_action)
@@ -172,6 +179,15 @@ class MainWindow(QMainWindow):
     def _on_part_info(self, result: PartIdentification) -> None:
         if result.track_id == self._selected_track_id:
             self._detail_panel.show_part_info(result)
+
+    def _rotate_view(self) -> None:
+        if self._worker is None:
+            return
+        degrees = self._worker.rotate()
+        self._rotate_action.setText("Döndür ⟳" if degrees == 0 else f"Döndür ⟳ ({degrees}°)")
+        # Koordinatlar değişti — mevcut seçim geçersiz
+        self._camera_view.select_component(None)
+        self._on_selection_cleared()
 
     # --- dondur / dışa aktar (US3) ---------------------------------------------
 
