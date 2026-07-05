@@ -19,10 +19,13 @@ CREATE TABLE part_mapping (
     part_number   TEXT NOT NULL,        -- kanonik, ör. 'LM358'
     match_pattern TEXT NOT NULL,        -- tam metin veya regex/prefix
     type_code     TEXT NOT NULL REFERENCES component_type(code),
-    description   TEXT
+    description   TEXT,
+    pinout        TEXT  -- JSON: [{"package": str, "pins": [[pin, ad, işlev], ...]}, ...]; NULL = derlenmedi
 );
 CREATE INDEX idx_part_number ON part_mapping(part_number);
 ```
+
+> **Pinout notu**: `pinout` yalnızca veri sayfasından doğrulanmış parçalar için doldurulur; `PartMatch.pinout` boş tuple dönebilir (yanlış pinout göstermektense göstermemek tercih edilir). Eşleştirme, tam metnin yanı sıra boşlukla ayrılmış her token'ın başında da denenir ve OCR karışma haritasıyla (S↔5, O↔0, I↔1, B↔8, Z↔2, G↔6) kanonik ikinci bir tur yapılır.
 
 ## Arayüz
 

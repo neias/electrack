@@ -70,9 +70,14 @@ def draw_overlay(
 
 
 class CameraView(QWidget):
-    """Canlı kare + overlay; tıklamayla komponent seçimi."""
+    """Canlı kare + overlay; tıklamayla komponent seçimi.
+
+    Odak modu: bir komponent seçiliyken yalnızca o çizilir; boş bir alana
+    tıklanınca seçim bırakılır ve tüm komponentler yeniden gösterilir.
+    """
 
     component_selected = Signal(int)  # track_id (US2)
+    selection_cleared = Signal()  # boş alana tıklama → odak modundan çık
 
     def __init__(self, display_names: dict[str, str], parent=None):
         super().__init__(parent)
@@ -97,6 +102,14 @@ class CameraView(QWidget):
     def select_component(self, track_id: int | None) -> None:
         self._selected_track_id = track_id
         self.update()
+
+    def visible_components(self) -> list[DetectedComponent]:
+        """Çizilecek komponentler: odak modunda yalnızca seçili olan."""
+        if self._frame is None:
+            return []
+        if self._selected_track_id is not None:
+            return [c for c in self._frame.components if c.track_id == self._selected_track_id]
+        return list(self._frame.components)
 
     # --- çizim ----------------------------------------------------------------
 
@@ -129,7 +142,7 @@ class CameraView(QWidget):
         painter.translate(off_x, off_y)
         draw_overlay(
             painter,
-            self._frame.components,
+            self.visible_components(),
             self._display_names,
             self._selected_track_id,
             scale,
@@ -149,9 +162,11 @@ class CameraView(QWidget):
         scale, off_x, off_y = self._image_geometry()
         ix = (event.position().x() - off_x) / scale
         iy = (event.position().y() - off_y) / scale
-        # En küçük (en spesifik) kutuyu seç — iç içe kutularda doğru hedef
+        # En küçük (en spesifik) kutuyu seç — iç içe kutularda doğru hedef.
+        # Odak modunda yalnızca görünen (seçili) kutu hedeflenebilir; gizli bir
+        # kutuya denk gelen tıklama "boş alan" sayılır ve odaktan çıkarır.
         hit: DetectedComponent | None = None
-        for comp in sorted(self._frame.components, key=lambda c: c.bbox[2] * c.bbox[3]):
+        for comp in sorted(self.visible_components(), key=lambda c: c.bbox[2] * c.bbox[3]):
             x, y, w, h = comp.bbox
             if x <= ix <= x + w and y <= iy <= y + h:
                 hit = comp
@@ -160,3 +175,8 @@ class CameraView(QWidget):
             self._selected_track_id = hit.track_id
             self.update()
             self.component_selected.emit(hit.track_id)
+        elif self._selected_track_id is not None:
+            # Boş alana tıklama → odaktan çık, tüm komponentleri geri göster
+            self._selected_track_id = None
+            self.update()
+            self.selection_cleared.emit()

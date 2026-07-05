@@ -11,6 +11,7 @@ R3.1 notu); model dışı türler ileride sınıf kümesi genişleyince kullanı
 
 from __future__ import annotations
 
+import json
 import sqlite3
 import sys
 from pathlib import Path
@@ -28,7 +29,8 @@ CREATE TABLE part_mapping (
     part_number   TEXT NOT NULL,
     match_pattern TEXT NOT NULL,
     type_code     TEXT NOT NULL REFERENCES component_type(code),
-    description   TEXT
+    description   TEXT,
+    pinout        TEXT  -- JSON: [{"package": str, "pins": [[pin, ad, işlev], ...]}, ...]
 );
 CREATE INDEX idx_part_number ON part_mapping(part_number);
 """
@@ -264,6 +266,382 @@ PART_MAPPINGS: list[tuple[str, str, str, str]] = [
     ("AO3400", r"^AO3400", "transistor", "N-kanal SMD MOSFET (SOT-23)"),
 ]
 
+# --- Pin dizilimleri (bacaklar ve işlevleri) --------------------------------
+# part_number → varyant listesi: {"package": paket adı, "pins": [(pin, ad, işlev)]}
+# Yalnızca veri sayfasından/kanonik bilgiden emin olunan parçalar için tutulur;
+# pinout'u olmayan parçada UI bu bölümü göstermez (yanlış pinout > pinout yok).
+
+_TO92_CBE = [("1", "C", "Kolektör"), ("2", "B", "Beyz"), ("3", "E", "Emiter")]
+_TO92_EBC = [("1", "E", "Emiter"), ("2", "B", "Beyz"), ("3", "C", "Kolektör")]
+_TO220_BCE = [
+    ("1", "B", "Beyz"),
+    ("2", "C", "Kolektör (soğutucu plakaya bağlı)"),
+    ("3", "E", "Emiter"),
+]
+_TO220_GDS = [
+    ("1", "G", "Gate — kapı (sürme girişi)"),
+    ("2", "D", "Drain — akaç (soğutucu plakaya bağlı)"),
+    ("3", "S", "Source — kaynak"),
+]
+_DIODE = [
+    ("A", "Anot", "Akım giriş ucu (+)"),
+    ("K", "Katot", "Gövdedeki bantla işaretli uç — akım çıkışı (−)"),
+]
+_REG78 = [
+    ("1", "IN", "Regüle edilmemiş giriş gerilimi"),
+    ("2", "GND", "Toprak (soğutucu plakaya bağlı)"),
+    ("3", "OUT", "Regüleli çıkış gerilimi"),
+]
+_REG79 = [
+    ("1", "GND", "Toprak"),
+    ("2", "IN", "Negatif giriş gerilimi (soğutucu plaka IN'e bağlı)"),
+    ("3", "OUT", "Regüleli negatif çıkış"),
+]
+
+PINOUTS: dict[str, list[dict]] = {
+    "TDA7056A": [
+        {
+            "package": "SIL-9 (TDA7056A)",
+            "pins": [
+                ("1", "n.c.", "Bağlı değil"),
+                ("2", "VP", "Pozitif besleme gerilimi"),
+                ("3", "VI", "Ses sinyal girişi"),
+                ("4", "GND1", "Sinyal toprağı"),
+                ("5", "VC", "DC ses seviyesi (volume) kontrolü"),
+                ("6", "OUT+", "Pozitif hoparlör çıkışı (BTL)"),
+                ("7", "GND2", "Güç toprağı"),
+                ("8", "OUT−", "Negatif hoparlör çıkışı (BTL)"),
+                ("9", "n.c.", "Bağlı değil"),
+            ],
+        },
+        {
+            "package": "SO20 SMD (TDA7056AT)",
+            "pins": [
+                ("4", "VP", "Pozitif besleme gerilimi"),
+                ("5", "VI", "Ses sinyal girişi"),
+                ("6", "GND1", "Sinyal toprağı"),
+                ("7", "VC", "DC ses seviyesi (volume) kontrolü"),
+                ("14", "OUT+", "Pozitif hoparlör çıkışı (BTL)"),
+                ("15", "GND2", "Güç toprağı"),
+                ("17", "OUT−", "Negatif hoparlör çıkışı (BTL)"),
+                ("1-3, 8-13, 16, 18-20", "n.c.", "Bağlı değil"),
+            ],
+        },
+    ],
+    "NE555": [
+        {
+            "package": "DIP-8",
+            "pins": [
+                ("1", "GND", "Toprak"),
+                ("2", "TRIG", "Tetikleme — 1/3 Vcc altına inince çıkış yükselir"),
+                ("3", "OUT", "Çıkış"),
+                ("4", "RESET", "Sıfırlama (aktif düşük; kullanılmıyorsa Vcc'ye bağlanır)"),
+                ("5", "CTRL", "Kontrol gerilimi (2/3 Vcc; genelde 10nF ile toprağa)"),
+                ("6", "THR", "Eşik — 2/3 Vcc üstüne çıkınca çıkış düşer"),
+                ("7", "DISCH", "Boşaltma — zamanlama kondansatörünü boşaltır"),
+                ("8", "VCC", "Besleme (+4.5…16V)"),
+            ],
+        }
+    ],
+    "LM358": [
+        {
+            "package": "DIP-8 / SO-8",
+            "pins": [
+                ("1", "OUT1", "1. op-amp çıkışı"),
+                ("2", "IN1−", "1. op-amp eviren giriş"),
+                ("3", "IN1+", "1. op-amp evirmeyen giriş"),
+                ("4", "GND/V−", "Toprak veya negatif besleme"),
+                ("5", "IN2+", "2. op-amp evirmeyen giriş"),
+                ("6", "IN2−", "2. op-amp eviren giriş"),
+                ("7", "OUT2", "2. op-amp çıkışı"),
+                ("8", "V+", "Pozitif besleme"),
+            ],
+        }
+    ],
+    "LM324": [
+        {
+            "package": "DIP-14 / SO-14",
+            "pins": [
+                ("1", "OUT1", "1. op-amp çıkışı"),
+                ("2", "IN1−", "1. eviren giriş"),
+                ("3", "IN1+", "1. evirmeyen giriş"),
+                ("4", "V+", "Pozitif besleme"),
+                ("5", "IN2+", "2. evirmeyen giriş"),
+                ("6", "IN2−", "2. eviren giriş"),
+                ("7", "OUT2", "2. op-amp çıkışı"),
+                ("8", "OUT3", "3. op-amp çıkışı"),
+                ("9", "IN3−", "3. eviren giriş"),
+                ("10", "IN3+", "3. evirmeyen giriş"),
+                ("11", "GND/V−", "Toprak veya negatif besleme"),
+                ("12", "IN4+", "4. evirmeyen giriş"),
+                ("13", "IN4−", "4. eviren giriş"),
+                ("14", "OUT4", "4. op-amp çıkışı"),
+            ],
+        }
+    ],
+    "LM386": [
+        {
+            "package": "DIP-8",
+            "pins": [
+                ("1", "GAIN", "Kazanç ayarı (8. pinle birlikte; boşta kazanç 20)"),
+                ("2", "IN−", "Eviren giriş (genelde toprağa)"),
+                ("3", "IN+", "Evirmeyen giriş (ses sinyali)"),
+                ("4", "GND", "Toprak"),
+                ("5", "OUT", "Hoparlör çıkışı"),
+                ("6", "VS", "Besleme (+4…12V)"),
+                ("7", "BYPASS", "Besleme süzme (kondansatörle toprağa)"),
+                ("8", "GAIN", "Kazanç ayarı (1. pinle birlikte)"),
+            ],
+        }
+    ],
+    "TDA2030": [
+        {
+            "package": "Pentawatt-5",
+            "pins": [
+                ("1", "IN+", "Evirmeyen giriş (ses sinyali)"),
+                ("2", "IN−", "Eviren giriş (geri besleme)"),
+                ("3", "−VS", "Negatif besleme / toprak"),
+                ("4", "OUT", "Hoparlör çıkışı"),
+                ("5", "+VS", "Pozitif besleme"),
+            ],
+        }
+    ],
+    "TDA2003": [
+        {
+            "package": "Pentawatt-5",
+            "pins": [
+                ("1", "IN+", "Evirmeyen giriş (ses sinyali)"),
+                ("2", "IN−", "Eviren giriş (geri besleme)"),
+                ("3", "GND", "Toprak"),
+                ("4", "OUT", "Hoparlör çıkışı"),
+                ("5", "+VS", "Pozitif besleme"),
+            ],
+        }
+    ],
+    "TDA2050": [
+        {
+            "package": "Pentawatt-5",
+            "pins": [
+                ("1", "IN+", "Evirmeyen giriş (ses sinyali)"),
+                ("2", "IN−", "Eviren giriş (geri besleme)"),
+                ("3", "−VS", "Negatif besleme"),
+                ("4", "OUT", "Hoparlör çıkışı"),
+                ("5", "+VS", "Pozitif besleme"),
+            ],
+        }
+    ],
+    "7805": [{"package": "TO-220", "pins": _REG78}],
+    "7806": [{"package": "TO-220", "pins": _REG78}],
+    "7808": [{"package": "TO-220", "pins": _REG78}],
+    "7809": [{"package": "TO-220", "pins": _REG78}],
+    "7812": [{"package": "TO-220", "pins": _REG78}],
+    "7815": [{"package": "TO-220", "pins": _REG78}],
+    "7905": [{"package": "TO-220", "pins": _REG79}],
+    "7912": [{"package": "TO-220", "pins": _REG79}],
+    "LM317": [
+        {
+            "package": "TO-220",
+            "pins": [
+                ("1", "ADJ", "Çıkış gerilimi ayar girişi"),
+                ("2", "OUT", "Regüleli çıkış (soğutucu plakaya bağlı)"),
+                ("3", "IN", "Regüle edilmemiş giriş"),
+            ],
+        }
+    ],
+    "LM337": [
+        {
+            "package": "TO-220",
+            "pins": [
+                ("1", "ADJ", "Çıkış gerilimi ayar girişi"),
+                ("2", "IN", "Negatif giriş (soğutucu plakaya bağlı)"),
+                ("3", "OUT", "Regüleli negatif çıkış"),
+            ],
+        }
+    ],
+    "TL431": [
+        {
+            "package": "TO-92 (düz yüz önde)",
+            "pins": [
+                ("1", "REF", "Referans girişi"),
+                ("2", "A", "Anot"),
+                ("3", "K", "Katot"),
+            ],
+        }
+    ],
+    "LM35": [
+        {
+            "package": "TO-92 (düz yüz önde)",
+            "pins": [
+                ("1", "+VS", "Besleme (+4…30V)"),
+                ("2", "OUT", "Analog çıkış (10mV/°C)"),
+                ("3", "GND", "Toprak"),
+            ],
+        }
+    ],
+    "DS18B20": [
+        {
+            "package": "TO-92 (düz yüz önde)",
+            "pins": [
+                ("1", "GND", "Toprak"),
+                ("2", "DQ", "1-Wire veri hattı (4.7kΩ pull-up gerekir)"),
+                ("3", "VDD", "Besleme (+3…5.5V)"),
+            ],
+        }
+    ],
+    "PC817": [
+        {
+            "package": "DIP-4",
+            "pins": [
+                ("1", "A", "LED anodu (giriş +)"),
+                ("2", "K", "LED katodu (giriş −)"),
+                ("3", "E", "Fototransistör emiteri (çıkış)"),
+                ("4", "C", "Fototransistör kolektörü (çıkış)"),
+            ],
+        }
+    ],
+    "4N35": [
+        {
+            "package": "DIP-6",
+            "pins": [
+                ("1", "A", "LED anodu"),
+                ("2", "K", "LED katodu"),
+                ("3", "n.c.", "Bağlı değil"),
+                ("4", "E", "Fototransistör emiteri"),
+                ("5", "C", "Fototransistör kolektörü"),
+                ("6", "B", "Fototransistör beyzi (genelde boş bırakılır)"),
+            ],
+        }
+    ],
+    "MOC3021": [
+        {
+            "package": "DIP-6",
+            "pins": [
+                ("1", "A", "LED anodu"),
+                ("2", "K", "LED katodu"),
+                ("3", "n.c.", "Bağlı değil"),
+                ("4", "MT", "Triyak ana ucu"),
+                ("5", "n.c.", "Bağlamayın (substrat)"),
+                ("6", "MT", "Triyak ana ucu"),
+            ],
+        }
+    ],
+    "ULN2003": [
+        {
+            "package": "DIP-16",
+            "pins": [
+                ("1-7", "IN1-IN7", "Sürücü girişleri (lojik seviye)"),
+                ("8", "GND", "Toprak"),
+                ("9", "COM", "Serbest diyot ortak ucu (endüktif yükte besleme +'ya)"),
+                ("10-16", "OUT7-OUT1", "Açık kolektör çıkışlar (girişin tersi sırada)"),
+            ],
+        }
+    ],
+    "74HC595": [
+        {
+            "package": "DIP-16",
+            "pins": [
+                ("1-7", "QB-QH", "Paralel çıkışlar 2-8"),
+                ("8", "GND", "Toprak"),
+                ("9", "QH'", "Seri çıkış (zincirleme için sonraki 595'in SER'ine)"),
+                ("10", "SRCLR", "Kaydırmalı yazmacı temizle (aktif düşük)"),
+                ("11", "SRCLK", "Kaydırma saati (veri girişi için)"),
+                ("12", "RCLK", "Mandal saati (çıkışlara aktar)"),
+                ("13", "OE", "Çıkış etkinleştirme (aktif düşük)"),
+                ("14", "SER", "Seri veri girişi"),
+                ("15", "QA", "Paralel çıkış 1"),
+                ("16", "VCC", "Besleme (+2…6V)"),
+            ],
+        }
+    ],
+    "L293D": [
+        {
+            "package": "DIP-16",
+            "pins": [
+                ("1", "EN1", "1-2 kanal etkinleştirme (PWM buraya)"),
+                ("2", "IN1", "1. çıkış denetim girişi"),
+                ("3", "OUT1", "Motor çıkışı 1"),
+                ("4, 5", "GND", "Toprak (ısı kaçışı)"),
+                ("6", "OUT2", "Motor çıkışı 2"),
+                ("7", "IN2", "2. çıkış denetim girişi"),
+                ("8", "VS", "Motor besleme gerilimi (+4.5…36V)"),
+                ("9", "EN2", "3-4 kanal etkinleştirme"),
+                ("10", "IN3", "3. çıkış denetim girişi"),
+                ("11", "OUT3", "Motor çıkışı 3"),
+                ("12, 13", "GND", "Toprak (ısı kaçışı)"),
+                ("14", "OUT4", "Motor çıkışı 4"),
+                ("15", "IN4", "4. çıkış denetim girişi"),
+                ("16", "VSS", "Lojik besleme (+5V)"),
+            ],
+        }
+    ],
+    # Transistörler / MOSFET'ler
+    "BC547": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_CBE}],
+    "BC557": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_CBE}],
+    "BC337": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_CBE}],
+    "BC327": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_CBE}],
+    "2N2222": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_EBC}],
+    "2N3904": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_EBC}],
+    "2N3906": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_EBC}],
+    "S8050": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_EBC}],
+    "S8550": [{"package": "TO-92 (düz yüz önde)", "pins": _TO92_EBC}],
+    "BD139": [
+        {
+            "package": "TO-126",
+            "pins": [("1", "E", "Emiter"), ("2", "C", "Kolektör"), ("3", "B", "Beyz")],
+        }
+    ],
+    "BD140": [
+        {
+            "package": "TO-126",
+            "pins": [("1", "E", "Emiter"), ("2", "C", "Kolektör"), ("3", "B", "Beyz")],
+        }
+    ],
+    "TIP31": [{"package": "TO-220", "pins": _TO220_BCE}],
+    "TIP32": [{"package": "TO-220", "pins": _TO220_BCE}],
+    "TIP41": [{"package": "TO-220", "pins": _TO220_BCE}],
+    "TIP42": [{"package": "TO-220", "pins": _TO220_BCE}],
+    "TIP120": [{"package": "TO-220", "pins": _TO220_BCE}],
+    "TIP122": [{"package": "TO-220", "pins": _TO220_BCE}],
+    "IRF540": [{"package": "TO-220", "pins": _TO220_GDS}],
+    "IRF640": [{"package": "TO-220", "pins": _TO220_GDS}],
+    "IRF3205": [{"package": "TO-220", "pins": _TO220_GDS}],
+    "IRF9540": [{"package": "TO-220", "pins": _TO220_GDS}],
+    "IRFZ44N": [{"package": "TO-220", "pins": _TO220_GDS}],
+    "2N7000": [
+        {
+            "package": "TO-92 (düz yüz önde)",
+            "pins": [
+                ("1", "S", "Source — kaynak"),
+                ("2", "G", "Gate — kapı"),
+                ("3", "D", "Drain — akaç"),
+            ],
+        }
+    ],
+    "AO3400": [
+        {
+            "package": "SOT-23",
+            "pins": [
+                ("1", "G", "Gate — kapı"),
+                ("2", "S", "Source — kaynak"),
+                ("3", "D", "Drain — akaç"),
+            ],
+        }
+    ],
+    # Diyotlar — iki uçlu
+    "1N4148": [{"package": "DO-35", "pins": _DIODE}],
+    "1N4007": [{"package": "DO-41", "pins": _DIODE}],
+    "1N5399": [{"package": "DO-15", "pins": _DIODE}],
+    "1N5408": [{"package": "DO-201", "pins": _DIODE}],
+    "1N5819": [{"package": "DO-41", "pins": _DIODE}],
+    "UF4007": [{"package": "DO-41", "pins": _DIODE}],
+    "M7": [{"package": "SMA (SMD)", "pins": _DIODE}],
+    "SS14": [{"package": "SMA (SMD)", "pins": _DIODE}],
+    "SS34": [{"package": "SMA (SMD)", "pins": _DIODE}],
+    "BAT54": [{"package": "SOT-23", "pins": _DIODE}],
+    "BAT85": [{"package": "DO-34", "pins": _DIODE}],
+    "BZX55": [{"package": "DO-35", "pins": _DIODE}],
+}
+
 
 def build_catalog(db_path: Path | str) -> Path:
     """Şemayı kurar ve tohum verileri yazar; üretilen dosya yolunu döndürür."""
@@ -279,10 +657,20 @@ def build_catalog(db_path: Path | str) -> Path:
             " VALUES (?, ?, ?, ?)",
             COMPONENT_TYPES,
         )
+        rows = [
+            (
+                pn,
+                pat,
+                tc,
+                desc,
+                json.dumps(PINOUTS[pn], ensure_ascii=False) if pn in PINOUTS else None,
+            )
+            for pn, pat, tc, desc in PART_MAPPINGS
+        ]
         conn.executemany(
-            "INSERT INTO part_mapping (part_number, match_pattern, type_code, description)"
-            " VALUES (?, ?, ?, ?)",
-            PART_MAPPINGS,
+            "INSERT INTO part_mapping (part_number, match_pattern, type_code, description, pinout)"
+            " VALUES (?, ?, ?, ?, ?)",
+            rows,
         )
         conn.commit()
     finally:

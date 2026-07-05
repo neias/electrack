@@ -37,11 +37,22 @@ class DetailPanel(QWidget):
         self._part = QLabel("")
         self._part.setWordWrap(True)
         self._part.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self._pinout = QLabel("")
+        self._pinout.setWordWrap(True)
+        self._pinout.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self._hint = QLabel("Detay için canlı görüntüde bir işarete tıklayın.")
         self._hint.setStyleSheet(_MUTED_STYLE)
         self._hint.setWordWrap(True)
 
-        for w in (self._title, self._confidence, divider, self._function, self._part, self._hint):
+        for w in (
+            self._title,
+            self._confidence,
+            divider,
+            self._function,
+            self._part,
+            self._pinout,
+            self._hint,
+        ):
             layout.addWidget(w)
 
     # --- durumlar ------------------------------------------------------------
@@ -51,6 +62,7 @@ class DetailPanel(QWidget):
         self._confidence.setText("")
         self._function.setText("")
         self._part.setText("")
+        self._pinout.setText("")
         self._hint.setText("Detay için canlı görüntüde bir işarete tıklayın.")
 
     def show_component(self, comp: DetectedComponent) -> None:
@@ -65,15 +77,21 @@ class DetailPanel(QWidget):
             self._title.setText(info.display_name)
             self._function.setText(info.typical_function)
         self._confidence.setText(f"Tanıma güveni: %{comp.type_confidence * 100:.0f}")
+        self._pinout.setText("")
         if comp.part_number:
             self._part.setText(f"<b>Parça no:</b> {comp.part_number}")
             self._hint.setText("")
+            # Daha önce tanınmış parça: pinout'u katalogdan getir (OCR gereksiz)
+            match = self._catalog.match_part(comp.part_number)
+            if match is not None:
+                self._render_pinout(match.pinout)
         else:
             self._part.setText("")
             self._hint.setText("Üzerindeki işaretleme okunuyor…")
 
     def show_part_info(self, result: PartIdentification) -> None:
         """OCR + katalog sonucu (FR-009/FR-011 gösterim kuralları)."""
+        self._pinout.setText("")
         if result.part_number:
             text = f"<b>Parça no:</b> {result.part_number}"
             if result.description:
@@ -82,6 +100,7 @@ class DetailPanel(QWidget):
                 text += f"<br><span style='color:#888'>Okunan: {result.raw_marking_text}</span>"
             self._part.setText(text)
             self._hint.setText("")
+            self._render_pinout(result.pinout)
         elif result.raw_marking_text:
             # Okundu ama katalogda yok → ham metin + açık bildirim (FR-009)
             self._part.setText(f"<b>Okunan işaretleme:</b> {result.raw_marking_text}")
@@ -90,3 +109,23 @@ class DetailPanel(QWidget):
             # Hiç okunamadı → açıkça belirt (FR-011)
             self._part.setText("")
             self._hint.setText("Üzerindeki işaretleme okunamadı.")
+
+    def _render_pinout(self, pinout) -> None:
+        """Bacaklar ve işlevleri — paket varyantı başına bir tablo."""
+        if not pinout:
+            return
+        parts: list[str] = ["<b>Bacaklar (pinout):</b>"]
+        for variant in pinout:
+            rows = "".join(
+                "<tr>"
+                f"<td style='padding:1px 8px 1px 0; color:#888'>{pin}</td>"
+                f"<td style='padding:1px 8px 1px 0'><b>{name}</b></td>"
+                f"<td style='padding:1px 0'>{func}</td>"
+                "</tr>"
+                for pin, name, func in variant.pins
+            )
+            parts.append(
+                f"<div style='margin-top:4px'>Paket: <i>{variant.package}</i></div>"
+                f"<table cellspacing='0'>{rows}</table>"
+            )
+        self._pinout.setText("".join(parts))

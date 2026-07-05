@@ -58,3 +58,31 @@ def test_unreadable_marking_explicit_note(panel):
     panel.show_component(comp())
     panel.show_part_info(PartIdentification(1, None, None, None, None))
     assert "okunamadı" in panel._hint.text()
+
+
+def test_pinout_rendered_for_identified_part(panel, catalog_db_path):
+    """Tanımlı parça: bacaklar ve işlevleri panelde gösterilir."""
+    from electrack.catalog.catalog import Catalog
+
+    match = Catalog(catalog_db_path).match_part("TDA7056AT")
+    panel.show_component(comp())
+    panel.show_part_info(
+        PartIdentification(1, match.part_number, 0.9, "TDA7056AT", match.description, match.pinout)
+    )
+    text = panel._pinout.text()
+    assert "Bacaklar" in text
+    assert "OUT+" in text and "VC" in text
+    assert "SO20" in text
+
+
+def test_pinout_from_catalog_on_reselect(panel):
+    """Daha önce tanınmış komponente yeniden tıklanınca pinout katalogdan gelir."""
+    panel.show_component(comp_with_part("NE555"))
+    text = panel._pinout.text()
+    assert "TRIG" in text and "DIP-8" in text
+
+
+def comp_with_part(part_number):
+    c = comp()
+    c.part_number = part_number
+    return c

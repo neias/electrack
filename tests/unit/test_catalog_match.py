@@ -97,3 +97,33 @@ def test_no_false_positive_on_random_numbers(catalog):
     """Rastgele sayı blokları parçaya eşleşmemeli (yanlış-pozitif koruması)."""
     assert catalog.match_part("2335Y28751 128") is None
     assert catalog.match_part("QK16989 02") is None
+
+
+def test_pinout_present_for_known_parts(catalog):
+    """Pinout'lu parça: bacak listesi paket adıyla gelir."""
+    match = catalog.match_part("NE555N")
+    assert match.pinout, "NE555 pinout içermeli"
+    variant = match.pinout[0]
+    assert variant.package == "DIP-8"
+    assert len(variant.pins) == 8
+    pins = {p[1] for p in variant.pins}
+    assert {"GND", "TRIG", "OUT", "VCC"} <= pins
+
+
+def test_pinout_multiple_package_variants(catalog):
+    """TDA7056A: SIL-9 ve SO20 (TDA7056AT) varyantları birlikte gelir."""
+    match = catalog.match_part("TDA7056AT")
+    assert len(match.pinout) == 2
+    packages = [v.package for v in match.pinout]
+    assert any("SIL" in p for p in packages)
+    assert any("SO20" in p for p in packages)
+    so20 = next(v for v in match.pinout if "SO20" in v.package)
+    out_plus = next(p for p in so20.pins if p[1] == "OUT+")
+    assert out_plus[0] == "14"
+
+
+def test_pinout_empty_when_not_curated(catalog):
+    """Pinout'u derlenmemiş parça: boş tuple (yanlış pinout > pinout yok)."""
+    match = catalog.match_part("ESP32")
+    assert match is not None
+    assert match.pinout == ()

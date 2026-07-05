@@ -6,6 +6,7 @@ Salt-okunur SQLite; ağ erişimi yok (FR-016). Eşleştirme sırası (G3):
 
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -21,10 +22,17 @@ class ComponentTypeInfo:
 
 
 @dataclass(frozen=True)
+class PinoutVariant:
+    package: str
+    pins: tuple[tuple[str, str, str], ...]  # (pin, ad, işlev)
+
+
+@dataclass(frozen=True)
 class PartMatch:
     part_number: str
     type_code: str
     description: str | None
+    pinout: tuple[PinoutVariant, ...] = ()
 
 
 class Catalog:
@@ -66,12 +74,12 @@ class Catalog:
         # (1) Tam eşleşme: herhangi bir token part_number ile birebir
         placeholders = ",".join("?" * len(tokens))
         row = self._conn.execute(
-            "SELECT part_number, type_code, description FROM part_mapping"
+            "SELECT part_number, type_code, description, pinout FROM part_mapping"
             f" WHERE UPPER(part_number) IN ({placeholders})",
             tokens,
         ).fetchone()
         if row:
-            return PartMatch(*row)
+            return _row_to_match(row)
 
         # (2) Regex/prefix kalıpları — tam metin + token başlarında
         found = _match_candidates(self._compiled_patterns(), tokens)
@@ -102,9 +110,24 @@ class Catalog:
 
     def _pattern_rows(self) -> list[tuple[str, PartMatch]]:
         rows = self._conn.execute(
-            "SELECT match_pattern, part_number, type_code, description FROM part_mapping"
+            "SELECT match_pattern, part_number, type_code, description, pinout FROM part_mapping"
         ).fetchall()
-        return [(pat, PartMatch(pn, tc, desc)) for pat, pn, tc, desc in rows]
+        return [(row[0], _row_to_match(row[1:])) for row in rows]
+
+
+def _row_to_match(row: tuple) -> PartMatch:
+    """(part_number, type_code, description, pinout_json) → PartMatch."""
+    part_number, type_code, description, pinout_json = row
+    pinout: tuple[PinoutVariant, ...] = ()
+    if pinout_json:
+        pinout = tuple(
+            PinoutVariant(
+                package=v["package"],
+                pins=tuple(tuple(p) for p in v["pins"]),
+            )
+            for v in json.loads(pinout_json)
+        )
+    return PartMatch(part_number, type_code, description, pinout)
 
 
 def _match_candidates(

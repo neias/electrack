@@ -38,6 +38,7 @@ class PartIdentification:
     part_confidence: float | None
     raw_marking_text: str | None
     description: str | None
+    pinout: tuple = ()  # tuple[PinoutVariant, ...] — bacaklar ve işlevleri
 
 
 class PipelineWorker(QObject):
@@ -250,11 +251,13 @@ class PipelineWorker(QObject):
 
         part_number = None
         description = None
+        pinout: tuple = ()
         if raw_text and self._catalog is not None:
             match = self._catalog.match_part(raw_text)
             if match is not None:
                 part_number = match.part_number
                 description = match.description
+                pinout = match.pinout
 
         self._tracker.attach_part_info(track_id, part_number, confidence, raw_text)
         self.part_info_ready.emit(
@@ -264,6 +267,7 @@ class PipelineWorker(QObject):
                 part_confidence=confidence,
                 raw_marking_text=raw_text,
                 description=description,
+                pinout=pinout,
             )
         )
 

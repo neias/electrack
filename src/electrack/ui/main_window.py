@@ -89,6 +89,7 @@ class MainWindow(QMainWindow):
         toolbar.addAction(retry_action)
 
         self._camera_view.component_selected.connect(self._on_component_selected)
+        self._camera_view.selection_cleared.connect(self._on_selection_cleared)
 
         if cameras:
             self._start_worker(cameras[0])
@@ -156,6 +157,11 @@ class MainWindow(QMainWindow):
         self._detail_panel.show_component(comp)
         if comp.part_number is None:
             self._worker.request_part_info(track_id)
+
+    def _on_selection_cleared(self) -> None:
+        """Boş alana tıklama: odaktan çık, panel sıfırlanır (tüm işaretler geri)."""
+        self._selected_track_id = None
+        self._detail_panel.clear_selection()
 
     def _on_part_info(self, result: PartIdentification) -> None:
         if result.track_id == self._selected_track_id:
