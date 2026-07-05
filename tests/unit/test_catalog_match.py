@@ -69,3 +69,31 @@ def test_ocr_confusion_o_vs_zero(catalog):
     match = catalog.match_part("2N7OOO")
     assert match is not None
     assert match.part_number == "2N7000"
+
+
+def test_tda7056_with_ocr_confusion(catalog):
+    """Gerçek vaka: OCR 'TDA7O56AT' okur (O↔0) → TDA7056A eşleşmeli."""
+    match = catalog.match_part("TDA7O56AT 6613820 D4")
+    assert match is not None
+    assert match.part_number == "TDA7056A"
+    assert match.type_code == "ic"
+    assert "ses" in match.description.lower()
+
+
+def test_part_name_in_middle_of_text(catalog):
+    """Parça adı OCR metninin ortasında: token bazlı arama bulmalı."""
+    match = catalog.match_part("PHILIPS TDA7056AT HSH9906")
+    assert match is not None
+    assert match.part_number == "TDA7056A"
+
+
+def test_marking_with_suffix_letters(catalog):
+    """'NE555N', '74HC00D' gibi sonek harfli işaretlemeler eşleşir."""
+    assert catalog.match_part("NE555N").part_number == "NE555"
+    assert catalog.match_part("74HC00D").part_number == "74HC00"
+
+
+def test_no_false_positive_on_random_numbers(catalog):
+    """Rastgele sayı blokları parçaya eşleşmemeli (yanlış-pozitif koruması)."""
+    assert catalog.match_part("2335Y28751 128") is None
+    assert catalog.match_part("QK16989 02") is None

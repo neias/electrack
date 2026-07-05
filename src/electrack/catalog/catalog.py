@@ -52,47 +52,50 @@ class Catalog:
         return ComponentTypeInfo(*row) if row else None
 
     def match_part(self, raw_text: str) -> PartMatch | None:
-        """OCR ham metnini parça numarasına eşler (G3); eşleşme yoksa None."""
+        """OCR ham metnini parça numarasına eşler (G3); eşleşme yoksa None.
+
+        OCR çıktısı genelde birden çok token içerir ("97103 GL124 QK1-6959…");
+        kalıplar hem tam metnin hem her token'ın BAŞINDA denenir — parça adı
+        metnin ortasında olsa da bulunur.
+        """
         if not raw_text or not raw_text.strip():
             return None
         text = raw_text.strip().upper()
+        tokens = [text, *text.split()]
 
-        # (1) Tam eşleşme: part_number birebir
+        # (1) Tam eşleşme: herhangi bir token part_number ile birebir
+        placeholders = ",".join("?" * len(tokens))
         row = self._conn.execute(
             "SELECT part_number, type_code, description FROM part_mapping"
-            " WHERE UPPER(part_number) = ?",
-            (text,),
+            f" WHERE UPPER(part_number) IN ({placeholders})",
+            tokens,
         ).fetchone()
         if row:
             return PartMatch(*row)
 
-        # (2) Regex/prefix kalıpları — metnin herhangi bir satırında/parçasında ara
-        for pattern, match in self._compiled_patterns():
-            if pattern.search(text):
-                return match
+        # (2) Regex/prefix kalıpları — tam metin + token başlarında
+        found = _match_candidates(self._compiled_patterns(), tokens)
+        if found:
+            return found
 
         # (3) OCR-karışma kanonik eşleştirme (research.md R6 bulanık eşleşme):
         # IC yazılarında OCR sık S↔5, O↔0, I↔1, B↔8, Z↔2, G↔6 karıştırır
-        # (ör. 'LM358N' → 'LM3S8N'). Hem sorgu hem kalıp aynı kanonik biçime
-        # indirgenir; tutarlı olduğu için eşleşme korunur.
-        canon_text = _canonicalize(text)
-        for pattern, match in self._compiled_canonical_patterns():
-            if pattern.search(canon_text):
-                return match
-        return None
+        # (ör. 'LM358N' → 'LM3S8N', 'TDA7056AT' → 'TDA7O56AT'). Hem sorgu hem
+        # kalıp aynı kanonik biçime indirgenir; tutarlılık eşleşmeyi korur.
+        canon_tokens = [_canon_text(t) for t in tokens]
+        return _match_candidates(self._compiled_canonical_patterns(), canon_tokens)
 
     def _compiled_patterns(self) -> list[tuple[re.Pattern[str], PartMatch]]:
         if self._patterns is None:
             self._patterns = [
-                (re.compile(pat, re.IGNORECASE | re.MULTILINE), match)
-                for pat, match in self._pattern_rows()
+                (re.compile(pat, re.IGNORECASE), match) for pat, match in self._pattern_rows()
             ]
         return self._patterns
 
     def _compiled_canonical_patterns(self) -> list[tuple[re.Pattern[str], PartMatch]]:
         if self._canonical_patterns is None:
             self._canonical_patterns = [
-                (re.compile(_canonicalize(pat), re.IGNORECASE | re.MULTILINE), match)
+                (re.compile(_canon_pattern(pat), re.IGNORECASE), match)
                 for pat, match in self._pattern_rows()
             ]
         return self._canonical_patterns
@@ -104,11 +107,50 @@ class Catalog:
         return [(pat, PartMatch(pn, tc, desc)) for pat, pn, tc, desc in rows]
 
 
-# OCR karışma haritası: yalnızca harf→rakam yönünde, regex sözdizimine dokunmaz
+def _match_candidates(
+    patterns: list[tuple[re.Pattern[str], PartMatch]], candidates: list[str]
+) -> PartMatch | None:
+    """Kalıpları sırayla dene (DB sırası = öncelik); her aday token'ın başında ara."""
+    for pattern, match in patterns:
+        for cand in candidates:
+            if pattern.search(cand):
+                return match
+    return None
+
+
+# OCR karışma haritası: yalnızca BÜYÜK harf→rakam yönünde. Kalıplarda upper()
+# uygulanmaz — '\b' gibi kaçış dizileri bozulmasın (\b → \B olurdu); kalıplar
+# zaten büyük harfle yazılır ve IGNORECASE ile derlenir.
 _CONFUSION_MAP = str.maketrans(
     {"S": "5", "O": "0", "Q": "0", "I": "1", "B": "8", "Z": "2", "G": "6"}
 )
 
 
-def _canonicalize(text: str) -> str:
+def _canon_text(text: str) -> str:
     return text.upper().translate(_CONFUSION_MAP)
+
+
+def _canon_pattern(pattern: str) -> str:
+    """Kalıptaki DÜZ harfleri karışma haritasıyla çevir.
+
+    Karakter sınıfları `[...]` (aralık bozulur: [A-Z] → [A-2]) ve `\\` kaçış
+    dizileri (\\S → \\5 grup referansı olurdu) olduğu gibi bırakılır.
+    """
+    out: list[str] = []
+    in_class = False
+    escaped = False
+    for ch in pattern:
+        if escaped:
+            out.append(ch)
+            escaped = False
+            continue
+        if ch == "\\":
+            out.append(ch)
+            escaped = True
+            continue
+        if ch == "[":
+            in_class = True
+        elif ch == "]":
+            in_class = False
+        out.append(ch if in_class else ch.translate(_CONFUSION_MAP))
+    return "".join(out)
