@@ -53,7 +53,9 @@ def draw_overlay(
         painter.drawRect(int(x), int(y), int(w), int(h))
 
         if comp.type_id is None:
-            label = UNKNOWN_LABEL  # FR-006
+            # FR-006: bilinmeyen işaretlenir ama kalabalık kartta onlarca uzun
+            # etiket görüntüyü kapatıyor — kompakt "?" rozeti; tam ad detay panelinde
+            label = "?"
         else:
             label = display_names.get(comp.type_id, comp.type_id)
             if comp.part_number:

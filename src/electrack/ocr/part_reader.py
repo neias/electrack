@@ -120,10 +120,11 @@ def _bundled_model_dir() -> str | None:
 
 def _prepare_for_ocr(crop: np.ndarray) -> np.ndarray:
     """Küçük/az kontrastlı komponent yazıları için ön işleme (research.md R5)."""
-    # Küçük kırpımları büyüt — OCR küçük metinde zayıf
+    # Küçük kırpımları büyüt — OCR küçük metinde zayıf; uzak kamera kurulumunda
+    # komponent kırpımları 30-80 piksel olabiliyor, agresif büyütme gerekir
     h, w = crop.shape[:2]
-    if max(h, w) < 200:
-        scale = 200 / max(h, w)
+    if max(h, w) < 400:
+        scale = 400 / max(h, w)
         crop = cv2.resize(crop, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_CUBIC)
     gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
     # CLAHE: IC üstü düşük kontrastlı lazer yazıları belirginleştirir

@@ -53,7 +53,11 @@ class Detector:
         self._input_name = model_input.name
         # Giriş boyutu modelin kendisinden okunur (export imgsz'ine bağlı) —
         # model değişiminde config güncellemesi gerekmez
-        self._size = int(model_input.shape[2]) if isinstance(model_input.shape[2], int) else config.MODEL_INPUT_SIZE
+        self._size = (
+            int(model_input.shape[2])
+            if isinstance(model_input.shape[2], int)
+            else config.MODEL_INPUT_SIZE
+        )
         n_out = self._session.get_outputs()[0].shape[1]
         if n_out != 4 + len(config.CLASS_NAMES):
             raise ValueError(
@@ -143,6 +147,12 @@ class Detector:
             if w <= 0 or h <= 0:
                 continue
             score = float(best_score[i])
+            # Hayali dev kutu bastırma (FR-006/SC-004): kareyi büyük oranda
+            # kaplayan düşük güvenli kutular arka plan/masa yanılsamasıdır
+            if (w * h) / (
+                frame_w * frame_h
+            ) > config.MAX_BOX_FRAME_FRACTION and score < config.LARGE_BOX_MIN_CONF:
+                continue
             # İki-eşik: tür kesinliği yetersizse "bilinmeyen" (G2, FR-006)
             if score >= self.type_threshold:
                 type_id: str | None = config.MODEL_CLASS_TO_TYPE[

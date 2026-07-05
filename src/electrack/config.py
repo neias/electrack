@@ -58,6 +58,22 @@ ONNX_PREFER_ACCELERATION = True
 # --- Katalog ---
 CATALOG_DB_PATH = _PKG_DIR / "catalog" / "data" / "catalog.db"
 
+# --- Hayali kutu bastırma (FR-006, SC-004) ---
+# Kare alanının bu oranından büyük VE güveni düşük kutular arka plan/masa
+# yanılsamasıdır (hiçbir MVP komponenti makul kullanımda kareyi bu kadar
+# kaplamaz); bastırılır. Yüksek güvenli büyük kutu (çok yakın tutulan IC) kalır.
+MAX_BOX_FRAME_FRACTION = 0.15
+LARGE_BOX_MIN_CONF = 0.60
+
+# --- Otomatik kart yakınlaştırma (dijital ROI) ---
+# Telefon/uzak kamera kurulumunda kart karenin küçük bir kısmını kaplar; optik
+# zoom bulanıklaştırdığında dijital kırpma keskin kalır. Tespit kümesi karenin
+# bu oranından azını kaplıyorsa, kart bölgesi kenar payıyla kırpılıp tespit o
+# bölgede tekrarlanır (küçük komponentlerde güven belirgin artar).
+ENABLE_AUTO_ZOOM = True
+ZOOM_MIN_BOARD_FRACTION = 0.35
+ZOOM_MARGIN = 0.10
+
 # --- Takip (research.md R4) ---
 TRACKER_IOU_THRESHOLD = 0.3  # kareler arası eşleştirme
 TRACKER_MAX_MISSES = 5  # N ardışık karede eşleşmeyen track düşer

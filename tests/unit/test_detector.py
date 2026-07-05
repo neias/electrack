@@ -134,6 +134,27 @@ def test_bbox_clamped_to_frame(detector):
     assert w > 0 and h > 0
 
 
+def test_oversized_low_conf_box_suppressed(detector):
+    """Kareyi büyük oranda kaplayan düşük güvenli kutu → bastırılır (FR-006/SC-004).
+
+    Gerçek vaka: masa yüzeyine %20'lik 0.41 güvenli 'bilinmeyen' dev kutu.
+    """
+    frame = np.full(SQUARE, 100, dtype=np.uint8)
+    s = MODEL_INPUT_SIZE
+    detector.inject(make_raw_output([(s / 2, s / 2, s * 0.7, s * 0.5, {2: 0.41})]))  # %35 alan
+    assert detector.detect(frame) == []
+
+
+def test_oversized_high_conf_box_kept(detector):
+    """Büyük ama yüksek güvenli kutu (çok yakın tutulan komponent) kalır."""
+    frame = np.full(SQUARE, 100, dtype=np.uint8)
+    s = MODEL_INPUT_SIZE
+    detector.inject(make_raw_output([(s / 2, s / 2, s * 0.7, s * 0.5, {0: 0.9})]))
+    result = detector.detect(frame)
+    assert len(result) == 1
+    assert result[0].type_id == "ic"
+
+
 def test_coordinates_mapped_back_for_non_square_frame(detector):
     """Letterbox geri-dönüşümü: geniş karede koordinatlar orijinale ölçeklenir."""
     fw, fh = 1920, 1080

@@ -124,6 +124,8 @@ class PipelineWorker(QObject):
             return
 
         detections = self._detector.detect(frame)
+        if config.ENABLE_AUTO_ZOOM:
+            detections = self._auto_zoom_pass(frame, detections)
 
         # Kapasite: zarif bozulma (FR-015) — en güvenilir ilk N gösterilir, sessiz değil
         over_capacity = len(detections) > config.FRAME_CAPACITY
@@ -151,6 +153,53 @@ class PipelineWorker(QObject):
         with self._lock:
             self._last_frame = rec
         self.frame_ready.emit(rec)
+
+    def _auto_zoom_pass(self, frame: np.ndarray, detections: list) -> list:
+        """Dijital kart yakınlaştırma: tespit kümesi karede küçük kalıyorsa
+        kart bölgesini kırpıp tespiti orada tekrarla (koordinatlar geri eşlenir).
+
+        Uzak/telefon kamerası kurulumunda komponentler letterbox sonrası çok
+        küçüldüğünden sınıflandırma güveni düşer; keskin geniş kareden dijital
+        kırpma bunu telafi eder (optik zoom bulanıklığına gerek kalmaz).
+        """
+        if not detections:
+            return detections
+        fh, fw = frame.shape[:2]
+        x1 = min(d.bbox[0] for d in detections)
+        y1 = min(d.bbox[1] for d in detections)
+        x2 = max(d.bbox[0] + d.bbox[2] for d in detections)
+        y2 = max(d.bbox[1] + d.bbox[3] for d in detections)
+        if (x2 - x1) * (y2 - y1) >= config.ZOOM_MIN_BOARD_FRACTION * fw * fh:
+            return detections  # kart zaten kadrajı dolduruyor — ikinci geçiş gereksiz
+
+        mx = int((x2 - x1) * config.ZOOM_MARGIN)
+        my = int((y2 - y1) * config.ZOOM_MARGIN)
+        cx1, cy1 = max(0, x1 - mx), max(0, y1 - my)
+        cx2, cy2 = min(fw, x2 + mx), min(fh, y2 + my)
+        # Çok dar kırpım tespit için anlamsız — merkez etrafında minimuma genişlet
+        cx1, cx2 = _expand_span(cx1, cx2, _MIN_ZOOM_CROP, fw)
+        cy1, cy2 = _expand_span(cy1, cy2, _MIN_ZOOM_CROP, fh)
+        if cx2 - cx1 < 64 or cy2 - cy1 < 64:
+            return detections  # kare zaten küçücük
+        crop = frame[cy1:cy2, cx1:cx2]
+        try:
+            zoomed = self._detector.detect(crop)
+        except Exception:
+            log.exception("Yakınlaştırma geçişi hatası")
+            return detections
+        if not zoomed:
+            return detections  # kırpımda hiçbir şey yoksa ilk geçiş sonuçları kalsın
+        # Kırpım koordinatları → tam kare koordinatları
+        from electrack.detection.detector import Detection
+
+        return [
+            Detection(
+                bbox=(d.bbox[0] + cx1, d.bbox[1] + cy1, d.bbox[2], d.bbox[3]),
+                type_id=d.type_id,
+                type_confidence=d.type_confidence,
+            )
+            for d in zoomed
+        ]
 
     # --- dondurma (US3, FR-012) -------------------------------------------
 
@@ -217,6 +266,18 @@ class PipelineWorker(QObject):
                 description=description,
             )
         )
+
+
+_MIN_ZOOM_CROP = 320  # piksel — yakınlaştırma kırpımının alt sınırı
+
+
+def _expand_span(lo: int, hi: int, min_size: int, limit: int) -> tuple[int, int]:
+    """[lo, hi) aralığını merkez sabit kalarak en az min_size'a genişlet (sınır içi)."""
+    if hi - lo >= min_size or limit < min_size:
+        return lo, hi
+    center = (lo + hi) / 2
+    new_lo = int(max(0, min(center - min_size / 2, limit - min_size)))
+    return new_lo, min(limit, new_lo + min_size)
 
 
 def _crop_with_margin(image: np.ndarray, bbox: tuple[int, int, int, int], margin: float = 0.15):
