@@ -87,10 +87,12 @@ class Catalog:
             return found
 
         # (3) OCR-karışma kanonik eşleştirme (research.md R6 bulanık eşleşme):
-        # IC yazılarında OCR sık S↔5, O↔0, I↔1, B↔8, Z↔2, G↔6 karıştırır
-        # (ör. 'LM358N' → 'LM3S8N', 'TDA7056AT' → 'TDA7O56AT'). Hem sorgu hem
-        # kalıp aynı kanonik biçime indirgenir; tutarlılık eşleşmeyi korur.
-        canon_tokens = [_canon_text(t) for t in tokens]
+        # IC yazılarında OCR sık S↔5, O/D/Q↔0, I↔1, B↔8, Z↔2, G↔6 karıştırır
+        # (ör. 'TDA7056AT' → 'T0A7056AT'). Hem sorgu hem kalıp aynı kanonik
+        # biçime indirgenir. Yalnızca harf içeren token'lar denenir — saf sayı
+        # blokları (tarih/lot kodları: '33368') kanonlaşan kalıplara yanlış
+        # eşleşmesin.
+        canon_tokens = [_canon_text(t) for t in tokens if any(ch.isalpha() for ch in t)]
         found = _match_candidates(self._compiled_canonical_patterns(), canon_tokens)
         if found:
             return found
@@ -163,7 +165,7 @@ def _match_candidates(
 # uygulanmaz — '\b' gibi kaçış dizileri bozulmasın (\b → \B olurdu); kalıplar
 # zaten büyük harfle yazılır ve IGNORECASE ile derlenir.
 _CONFUSION_MAP = str.maketrans(
-    {"S": "5", "O": "0", "Q": "0", "I": "1", "B": "8", "Z": "2", "G": "6"}
+    {"S": "5", "O": "0", "Q": "0", "D": "0", "I": "1", "B": "8", "Z": "2", "G": "6"}
 )
 
 

@@ -91,8 +91,9 @@ class PartReader:
             return MarkingResult(raw_text=None, confidence=0.0)
 
         prepared = _prepare_for_ocr(component_crop)
-        best = MarkingResult(raw_text=None, confidence=0.0)
-        best_score = 0.0
+        # Önce normal kontrast; HİÇBİR ŞEY okunamazsa ters kontrast denenir.
+        # (İkisini yarıştırmak iyi okumaları bozabiliyor — ters varyant yalnızca
+        # normalin tamamen başarısız olduğu koyu lazer yazılar için yedek.)
         for variant in (prepared, 255 - prepared):
             try:
                 results = self._ensure_backend().read(variant)
@@ -100,22 +101,18 @@ class PartReader:
                 log.exception("OCR motoru hatası")
                 return MarkingResult(raw_text=None, confidence=0.0)
             texts = [(t.strip(), c) for t, c in results if c >= _MIN_OCR_CONFIDENCE and t.strip()]
-            if not texts:
-                continue
-            score = float(sum(c for _, c in texts))  # toplam güven: uzun+emin okuma kazanır
-            if score > best_score:
-                best_score = score
-                best = MarkingResult(
+            if texts:
+                return MarkingResult(
                     raw_text=" ".join(t for t, _ in texts),
                     confidence=round(float(np.mean([c for _, c in texts])), 3),
                 )
-        return best
+        return MarkingResult(raw_text=None, confidence=0.0)
 
 
 class _EasyOCRBackend:
-    # Parça işaretlemelerinde geçen karakterler — kısıt, küçük yazıda
-    # harf/rakam karışmalarını belirgin azaltır
-    _ALLOWLIST = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,-+/ "
+    # Parça işaretlemeleri büyük harf basılır — küçük harfleri de izin listesine
+    # koymak karışmayı ARTIRIYOR (a↔4, l↔1 vb.); yalnızca büyük harf + rakam.
+    _ALLOWLIST = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,-+/ "
 
     def __init__(self, reader):
         self._reader = reader

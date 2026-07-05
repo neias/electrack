@@ -80,6 +80,23 @@ def test_tda7056_with_ocr_confusion(catalog):
     assert "ses" in match.description.lower()
 
 
+def test_tda7056_with_d_to_zero_confusion(catalog):
+    """Gerçek vaka 2: OCR D'yi 0 okur — 'T0a7056at 8 3 6613820 04 YnG 10 /92 33368'."""
+    match = catalog.match_part("T0a7056at 8 3 6613820 04 YnG 10 /92 33368")
+    assert match is not None
+    assert match.part_number == "TDA7056A"
+
+
+def test_pure_digit_tokens_never_canonical_match(catalog):
+    """Tarih/lot kodları (saf sayı) kanonik aşamada parçaya eşleşmemeli.
+
+    Örn. 'BD139' kanonik '80139' olur; karttaki '80139 33368' gibi sayı blokları
+    bunu YANLIŞLIKLA tutmamalı.
+    """
+    assert catalog.match_part("80139 33368") is None
+    assert catalog.match_part("6613820 04 33368") is None
+
+
 def test_part_name_in_middle_of_text(catalog):
     """Parça adı OCR metninin ortasında: token bazlı arama bulmalı."""
     match = catalog.match_part("PHILIPS TDA7056AT HSH9906")

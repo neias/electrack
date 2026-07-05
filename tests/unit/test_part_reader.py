@@ -77,20 +77,41 @@ def test_g3_input_not_modified():
     assert np.array_equal(crop, original)
 
 
-class VariantAwareBackend:
-    """Ters kontrast varyantında daha iyi okuyan sahte motor."""
+class InvertedOnlyBackend:
+    """Yalnızca ters kontrastta okuyabilen sahte motor (koyu lazer yazı)."""
+
+    def __init__(self):
+        self.calls = 0
 
     def read(self, image):
-        # Ön işlenmiş görüntünün ortalama parlaklığına göre farklı sonuç:
-        # koyu görüntü (ters çevrilmiş açık yazı) daha güvenli okunur
-        if image.mean() > 127:
-            return [("5 65931", 0.4)]  # bozuk okuma
-        return [("TDA7056AT", 0.92)]  # doğru okuma
+        self.calls += 1
+        if self.calls == 1:
+            return []  # normal kontrast: hiçbir şey okunamadı
+        return [("TDA7056AT", 0.92)]  # ters kontrast: okundu
 
 
-def test_best_contrast_variant_wins():
-    """Normal ve ters kontrast denenir; toplam güveni yüksek olan seçilir."""
-    reader = PartReader(backend=VariantAwareBackend())
-    result = reader.read_marking(make_ic_crop("TDA7056AT"))
+class NormalReadsBackend:
+    """Normal kontrastta okuyan motor — ters varyant hiç denenmemeli."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def read(self, image):
+        self.calls += 1
+        return [("LM358N", 0.9)]
+
+
+def test_inverted_variant_used_only_as_fallback():
+    """Normal okuma boşsa ters kontrast denenir (koyu lazer yazılar)."""
+    backend = InvertedOnlyBackend()
+    result = PartReader(backend=backend).read_marking(make_ic_crop("TDA7056AT"))
+    assert backend.calls == 2
     assert result.raw_text == "TDA7056AT"
-    assert result.confidence == pytest.approx(0.92, abs=1e-3)
+
+
+def test_normal_variant_wins_without_second_pass():
+    """Normal kontrast okuduysa ikinci varyant çalıştırılmaz (gerileme koruması)."""
+    backend = NormalReadsBackend()
+    result = PartReader(backend=backend).read_marking(make_ic_crop())
+    assert backend.calls == 1
+    assert result.raw_text == "LM358N"
