@@ -20,8 +20,8 @@ Gereksinim: Python 3.11+ ve bir web/USB kamera.
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-# Opsiyonel: parça numarası okuma (OCR, EasyOCR + torch indirir)
-pip install -e ".[ocr]"
+# OCR modellerini bir kez indir (~100 MB, sonrası tamamen çevrimdışı)
+python -m electrack.ocr.download_models
 ```
 
 Paketlenmiş varlıklar depoyla birlikte gelir; ek indirme gerekmez:

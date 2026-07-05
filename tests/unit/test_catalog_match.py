@@ -48,3 +48,24 @@ def test_case_insensitive_match(catalog):
 def test_empty_text_returns_none(catalog):
     assert catalog.match_part("") is None
     assert catalog.match_part("   ") is None
+
+
+def test_ocr_confusion_5_vs_s(catalog):
+    """OCR 'LM358N' → 'LM3S8N' okur; kanonik eşleştirme yakalar (R6)."""
+    match = catalog.match_part("LM3S8N")
+    assert match is not None
+    assert match.part_number == "LM358"
+
+
+def test_ocr_confusion_multiple_chars(catalog):
+    """Birden çok karışma: 'NE5S5' (5↔S) → NE555."""
+    match = catalog.match_part("NE5S5")
+    assert match is not None
+    assert match.part_number == "NE555"
+
+
+def test_ocr_confusion_o_vs_zero(catalog):
+    """'2N7OOO' (O↔0) → 2N7000."""
+    match = catalog.match_part("2N7OOO")
+    assert match is not None
+    assert match.part_number == "2N7000"

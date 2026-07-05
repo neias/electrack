@@ -37,6 +37,7 @@ class Catalog:
         # Salt-okunur URI ile aç — çalışma zamanında değişmezlik (G1)
         self._conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, check_same_thread=False)
         self._patterns: list[tuple[re.Pattern[str], PartMatch]] | None = None
+        self._canonical_patterns: list[tuple[re.Pattern[str], PartMatch]] | None = None
 
     def close(self) -> None:
         self._conn.close()
@@ -69,15 +70,45 @@ class Catalog:
         for pattern, match in self._compiled_patterns():
             if pattern.search(text):
                 return match
+
+        # (3) OCR-karışma kanonik eşleştirme (research.md R6 bulanık eşleşme):
+        # IC yazılarında OCR sık S↔5, O↔0, I↔1, B↔8, Z↔2, G↔6 karıştırır
+        # (ör. 'LM358N' → 'LM3S8N'). Hem sorgu hem kalıp aynı kanonik biçime
+        # indirgenir; tutarlı olduğu için eşleşme korunur.
+        canon_text = _canonicalize(text)
+        for pattern, match in self._compiled_canonical_patterns():
+            if pattern.search(canon_text):
+                return match
         return None
 
     def _compiled_patterns(self) -> list[tuple[re.Pattern[str], PartMatch]]:
         if self._patterns is None:
-            rows = self._conn.execute(
-                "SELECT match_pattern, part_number, type_code, description FROM part_mapping"
-            ).fetchall()
             self._patterns = [
-                (re.compile(pat, re.IGNORECASE | re.MULTILINE), PartMatch(pn, tc, desc))
-                for pat, pn, tc, desc in rows
+                (re.compile(pat, re.IGNORECASE | re.MULTILINE), match)
+                for pat, match in self._pattern_rows()
             ]
         return self._patterns
+
+    def _compiled_canonical_patterns(self) -> list[tuple[re.Pattern[str], PartMatch]]:
+        if self._canonical_patterns is None:
+            self._canonical_patterns = [
+                (re.compile(_canonicalize(pat), re.IGNORECASE | re.MULTILINE), match)
+                for pat, match in self._pattern_rows()
+            ]
+        return self._canonical_patterns
+
+    def _pattern_rows(self) -> list[tuple[str, PartMatch]]:
+        rows = self._conn.execute(
+            "SELECT match_pattern, part_number, type_code, description FROM part_mapping"
+        ).fetchall()
+        return [(pat, PartMatch(pn, tc, desc)) for pat, pn, tc, desc in rows]
+
+
+# OCR karışma haritası: yalnızca harf→rakam yönünde, regex sözdizimine dokunmaz
+_CONFUSION_MAP = str.maketrans(
+    {"S": "5", "O": "0", "Q": "0", "I": "1", "B": "8", "Z": "2", "G": "6"}
+)
+
+
+def _canonicalize(text: str) -> str:
+    return text.upper().translate(_CONFUSION_MAP)

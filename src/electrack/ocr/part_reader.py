@@ -11,6 +11,7 @@ yok (G1 — modeller yerelde paketlenir, `download_enabled=False`).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -48,8 +49,7 @@ class PartReader:
         except ImportError:
             self._backend_failed = True
             log.warning(
-                "EasyOCR kurulu değil — parça no. okuma devre dışı. "
-                "Etkinleştirmek için: pip install 'electrack[ocr]'"
+                "EasyOCR kurulu değil — parça no. okuma devre dışı. Kurulum: pip install -e ."
             )
         return not self._backend_failed
 
@@ -57,10 +57,24 @@ class PartReader:
         if self._backend is None:
             import easyocr
 
-            # download_enabled=False: modeller paketten gelir, ağ erişimi yok (G1)
-            self._backend = _EasyOCRBackend(
-                easyocr.Reader(["en"], gpu=False, verbose=False, download_enabled=False)
-            )
+            try:
+                # download_enabled=False: modeller yerelden gelir, ağ erişimi yok (G1)
+                self._backend = _EasyOCRBackend(
+                    easyocr.Reader(
+                        ["en"],
+                        gpu=False,
+                        verbose=False,
+                        download_enabled=False,
+                        model_storage_directory=_bundled_model_dir(),
+                    )
+                )
+            except Exception:
+                self._backend_failed = True
+                log.exception(
+                    "EasyOCR modelleri yüklenemedi — bir kez indirmek için: "
+                    "python -m electrack.ocr.download_models"
+                )
+                raise
         return self._backend
 
     def read_marking(self, component_crop: np.ndarray) -> MarkingResult:
@@ -91,6 +105,17 @@ class _EasyOCRBackend:
 
     def read(self, image: np.ndarray) -> list[tuple[str, float]]:
         return [(text, float(conf)) for _, text, conf in self._reader.readtext(image)]
+
+
+def _bundled_model_dir() -> str | None:
+    """PyInstaller paketinde gömülü model dizini; geliştirmede None (~/.EasyOCR)."""
+    import sys
+
+    if getattr(sys, "frozen", False):
+        bundled = Path(getattr(sys, "_MEIPASS", "")) / ".EasyOCR" / "model"
+        if bundled.exists():
+            return str(bundled)
+    return None
 
 
 def _prepare_for_ocr(crop: np.ndarray) -> np.ndarray:

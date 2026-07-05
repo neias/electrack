@@ -7,10 +7,9 @@
 #   pip install pyinstaller
 #   pyinstaller packaging/electrack.spec
 #
-# OCR notu: EasyOCR opsiyonel extra'dır ('pip install .[ocr]'). Kuruluysa ve
-# modelleri ~/.EasyOCR altında indirildiyse aşağıdaki EASYOCR_MODELS yolunu
-# açarak paket içine gömebilirsiniz; aksi halde uygulama OCR'sız, tespit tam
-# işlevli çalışır.
+# OCR notu: EasyOCR çekirdek bağımlılıktır; modelleri paketlemeden önce bir kez
+# indirin: python -m electrack.ocr.download_models (~/.EasyOCR altına iner ve
+# aşağıda bundle'a gömülür — son kullanıcı hiçbir şey indirmez, FR-016).
 
 from pathlib import Path
 
@@ -23,9 +22,12 @@ datas = [
     (str(SRC / "electrack/catalog/data/catalog.db"), "electrack/catalog/data"),
 ]
 
-# EASYOCR_MODELS = Path.home() / ".EasyOCR" / "model"
-# if EASYOCR_MODELS.exists():
-#     datas.append((str(EASYOCR_MODELS), "easyocr_models"))
+EASYOCR_MODELS = Path.home() / ".EasyOCR" / "model"
+if EASYOCR_MODELS.exists():
+    datas.append((str(EASYOCR_MODELS), ".EasyOCR/model"))
+else:
+    print("UYARI: ~/.EasyOCR/model yok — OCR modelleri pakete gömülemeyecek. "
+          "Önce: python -m electrack.ocr.download_models")
 
 a = Analysis(
     [str(SRC / "electrack" / "app.py")],

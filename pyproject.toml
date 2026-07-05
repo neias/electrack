@@ -12,12 +12,12 @@ dependencies = [
     "opencv-python>=4.9",
     "onnxruntime>=1.17",
     "numpy>=1.26",
+    # OCR motoru (research.md R5): EasyOCR seçildi — parça no. okuma (FR-009/FR-011)
+    # çekirdek özelliktir. Modeller bir kez indirilir: python -m electrack.ocr.download_models
+    "easyocr>=1.7",
 ]
 
 [project.optional-dependencies]
-# OCR motoru (research.md R5): EasyOCR seçildi — kurulum/paketleme PaddleOCR'a
-# göre daha basit; torch bağımlılığı nedeniyle opsiyonel extra olarak ayrıldı.
-ocr = ["easyocr>=1.7"]
 dev = [
     "pytest>=8",
     "pytest-qt>=4.4",
