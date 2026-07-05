@@ -39,6 +39,7 @@ class PartIdentification:
     raw_marking_text: str | None
     description: str | None
     pinout: tuple = ()  # tuple[PinoutVariant, ...] — bacaklar ve işlevleri
+    value: str | None = None  # pasiflerde çözümlenen değer, ör. "330 µF, 6.3 V" (FR-011)
 
 
 class PipelineWorker(QObject):
@@ -236,9 +237,11 @@ class PipelineWorker(QObject):
         if target is None:
             return
         crop = _crop_with_margin(rec.image, target.bbox)
-        threading.Thread(target=self._identify_part, args=(track_id, crop), daemon=True).start()
+        threading.Thread(
+            target=self._identify_part, args=(track_id, crop, target.type_id), daemon=True
+        ).start()
 
-    def _identify_part(self, track_id: int, crop: np.ndarray) -> None:
+    def _identify_part(self, track_id: int, crop: np.ndarray, type_id: str | None = None) -> None:
         raw_text: str | None = None
         confidence: float | None = None
         if self._part_reader is not None:
@@ -252,12 +255,19 @@ class PipelineWorker(QObject):
         part_number = None
         description = None
         pinout: tuple = ()
+        value: str | None = None
         if raw_text and self._catalog is not None:
             match = self._catalog.match_part(raw_text)
             if match is not None:
                 part_number = match.part_number
                 description = match.description
                 pinout = match.pinout
+        if part_number is None:
+            # Pasiflerde işaretleme parça no. değil DEĞERdir (FR-011):
+            # "330 6.3V" → 330 µF / 6.3 V; SMD direnç "472" → 4.7 kΩ
+            from electrack.ocr.value_parser import parse_value
+
+            value = parse_value(type_id, raw_text)
 
         self._tracker.attach_part_info(track_id, part_number, confidence, raw_text)
         self.part_info_ready.emit(
@@ -268,6 +278,7 @@ class PipelineWorker(QObject):
                 raw_marking_text=raw_text,
                 description=description,
                 pinout=pinout,
+                value=value,
             )
         )
 

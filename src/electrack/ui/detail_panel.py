@@ -116,6 +116,13 @@ class DetailPanel(QWidget):
             self._part.setText(text)
             self._hint.setText("")
             self._render_pinout(result.pinout)
+        elif result.value:
+            # Pasif komponent: işaretleme bir DEĞER (FR-011) — parça no. aranmaz
+            text = f"<b>Değer:</b> {result.value}"
+            if result.raw_marking_text:
+                text += f"<br><span style='color:#888'>Okunan: {result.raw_marking_text}</span>"
+            self._part.setText(text)
+            self._hint.setText("")
         elif result.raw_marking_text:
             # Okundu ama katalogda yok → ham metin + açık bildirim (FR-009)
             self._part.setText(f"<b>Okunan işaretleme:</b> {result.raw_marking_text}")

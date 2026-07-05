@@ -100,6 +100,28 @@ def test_unreadable_marking_reports_null(qtbot, frame, catalog_db_path):
     assert result.raw_marking_text is None
 
 
+def test_capacitor_value_parsed(qtbot, frame, catalog_db_path):
+    """Kondansatör seçimi: OCR '330 6.3V' → value alanı dolu (FR-011)."""
+    detections = [Detection(bbox=(100, 100, 60, 60), type_id="capacitor", type_confidence=0.7)]
+    worker = PipelineWorker(
+        camera=FakeCamera(frame),
+        detector=FakeDetector(detections),
+        part_reader=PartReader(backend=FakeOCRBackend([("0Fm 330 6.3V", 0.85)])),
+        catalog=Catalog(catalog_db_path),
+    )
+    worker._open()
+    with qtbot.waitSignal(worker.frame_ready, timeout=1000) as fs:
+        worker.process_one_frame()
+    track_id = fs.args[0].components[0].track_id
+
+    with qtbot.waitSignal(worker.part_info_ready, timeout=3000) as ps:
+        worker.request_part_info(track_id)
+    result = ps.args[0]
+    assert result.part_number is None
+    assert result.value == "330 µF, 6.3 V (elektrolitik)"
+    assert result.raw_marking_text == "0Fm 330 6.3V"
+
+
 def test_read_but_not_in_catalog(qtbot, frame, catalog_db_path):
     """Okundu ama katalogda yok → ham metin korunur, parça no. None (FR-009)."""
     worker = make_worker(frame, [("QQ99ZZ", 0.8)], catalog_db_path)
