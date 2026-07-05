@@ -75,3 +75,22 @@ def test_g3_input_not_modified():
     original = crop.copy()
     PartReader(backend=FakeBackend([("X", 0.9)])).read_marking(crop)
     assert np.array_equal(crop, original)
+
+
+class VariantAwareBackend:
+    """Ters kontrast varyantında daha iyi okuyan sahte motor."""
+
+    def read(self, image):
+        # Ön işlenmiş görüntünün ortalama parlaklığına göre farklı sonuç:
+        # koyu görüntü (ters çevrilmiş açık yazı) daha güvenli okunur
+        if image.mean() > 127:
+            return [("5 65931", 0.4)]  # bozuk okuma
+        return [("TDA7056AT", 0.92)]  # doğru okuma
+
+
+def test_best_contrast_variant_wins():
+    """Normal ve ters kontrast denenir; toplam güveni yüksek olan seçilir."""
+    reader = PartReader(backend=VariantAwareBackend())
+    result = reader.read_marking(make_ic_crop("TDA7056AT"))
+    assert result.raw_text == "TDA7056AT"
+    assert result.confidence == pytest.approx(0.92, abs=1e-3)

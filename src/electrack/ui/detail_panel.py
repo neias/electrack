@@ -8,8 +8,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from electrack.catalog.catalog import Catalog
 from electrack.core.component import DetectedComponent
@@ -21,6 +29,9 @@ _MUTED_STYLE = "color: #888;"
 
 
 class DetailPanel(QWidget):
+    # Kullanıcı OCR okumasını elle düzeltti → yeniden eşleştirme istenir
+    manual_marking_entered = Signal(str)
+
     def __init__(self, catalog: Catalog, parent=None, missing_parts_path: Path | None = None):
         super().__init__(parent)
         self._catalog = catalog
@@ -53,6 +64,19 @@ class DetailPanel(QWidget):
         self._missing_button.clicked.connect(self._save_missing_part)
         self._missing_button.hide()
 
+        # OCR hatalı okuduğunda elle düzeltme (yeniden eşleştirme tetikler)
+        self._manual_edit = QLineEdit()
+        self._manual_edit.setPlaceholderText("İşaretlemeyi elle girin/düzeltin…")
+        self._manual_edit.returnPressed.connect(self._submit_manual)
+        self._manual_button = QPushButton("Ara")
+        self._manual_button.clicked.connect(self._submit_manual)
+        self._manual_row = QWidget()
+        manual_layout = QHBoxLayout(self._manual_row)
+        manual_layout.setContentsMargins(0, 4, 0, 0)
+        manual_layout.addWidget(self._manual_edit, stretch=1)
+        manual_layout.addWidget(self._manual_button)
+        self._manual_row.hide()
+
         for w in (
             self._title,
             self._confidence,
@@ -61,6 +85,7 @@ class DetailPanel(QWidget):
             self._part,
             self._pinout,
             self._hint,
+            self._manual_row,
             self._missing_button,
         ):
             layout.addWidget(w)
@@ -76,6 +101,8 @@ class DetailPanel(QWidget):
         self._hint.setText("Detay için canlı görüntüde bir işarete tıklayın.")
         self._unmatched_text = None
         self._missing_button.hide()
+        self._manual_row.hide()
+        self._manual_edit.clear()
 
     def show_component(self, comp: DetectedComponent) -> None:
         """Seçim anında tür bilgisi — OCR sonucu gelene dek 'okunuyor…' der."""
@@ -90,6 +117,8 @@ class DetailPanel(QWidget):
             self._function.setText(info.typical_function)
         self._confidence.setText(f"Tanıma güveni: %{comp.type_confidence * 100:.0f}")
         self._pinout.setText("")
+        self._manual_row.show()
+        self._manual_edit.setText(comp.raw_marking_text or "")
         if comp.part_number:
             self._part.setText(f"<b>Parça no:</b> {comp.part_number}")
             self._hint.setText("")
@@ -107,6 +136,9 @@ class DetailPanel(QWidget):
         self._unmatched_text = None
         self._missing_button.hide()
         self._missing_button.setEnabled(True)
+        # Elle düzeltme her sonuçla birlikte sunulur; okunan metin ön-doldurulur
+        self._manual_row.show()
+        self._manual_edit.setText(result.raw_marking_text or "")
         if result.part_number:
             text = f"<b>Parça no:</b> {result.part_number}"
             if result.description:
@@ -134,6 +166,11 @@ class DetailPanel(QWidget):
             # Hiç okunamadı → açıkça belirt (FR-011)
             self._part.setText("")
             self._hint.setText("Üzerindeki işaretleme okunamadı.")
+
+    def _submit_manual(self) -> None:
+        text = self._manual_edit.text().strip()
+        if text:
+            self.manual_marking_entered.emit(text)
 
     def _save_missing_part(self) -> None:
         """Eşleşmeyen okumayı eksik-parça listesine ekle (açık kullanıcı eylemi)."""

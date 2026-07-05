@@ -90,6 +90,7 @@ class MainWindow(QMainWindow):
 
         self._camera_view.component_selected.connect(self._on_component_selected)
         self._camera_view.selection_cleared.connect(self._on_selection_cleared)
+        self._detail_panel.manual_marking_entered.connect(self._on_manual_marking)
 
         if cameras:
             self._start_worker(cameras[0])
@@ -157,6 +158,11 @@ class MainWindow(QMainWindow):
         self._detail_panel.show_component(comp)
         if comp.part_number is None:
             self._worker.request_part_info(track_id)
+
+    def _on_manual_marking(self, text: str) -> None:
+        """OCR hatalı okuduğunda kullanıcının düzelttiği metinle yeniden eşleştir."""
+        if self._worker is not None and self._selected_track_id is not None:
+            self._worker.apply_manual_marking(self._selected_track_id, text)
 
     def _on_selection_cleared(self) -> None:
         """Boş alana tıklama: odaktan çık, panel sıfırlanır (tüm işaretler geri)."""

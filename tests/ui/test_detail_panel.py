@@ -116,6 +116,27 @@ def test_missing_part_button_flow(qtbot, catalog_db_path, tmp_path):
     assert "Zaten" in panel._missing_button.text()
 
 
+def test_manual_edit_prefilled_and_emits(qtbot, panel):
+    """Elle düzeltme alanı okunan metinle ön-dolar; Ara → sinyal yayınlanır."""
+    panel.show_part_info(PartIdentification(1, None, 0.6, "5 65931", None))
+    assert not panel._manual_row.isHidden()
+    assert panel._manual_edit.text() == "5 65931"
+
+    panel._manual_edit.setText("TDA7056AT")
+    with qtbot.waitSignal(panel.manual_marking_entered, timeout=1000) as sig:
+        panel._manual_button.click()
+    assert sig.args[0] == "TDA7056AT"
+
+
+def test_manual_edit_empty_does_not_emit(qtbot, panel):
+    panel.show_part_info(PartIdentification(1, None, None, None, None))
+    panel._manual_edit.setText("   ")
+    emitted = []
+    panel.manual_marking_entered.connect(emitted.append)
+    panel._manual_button.click()
+    assert emitted == []
+
+
 def test_missing_button_hidden_when_nothing_read(qtbot, catalog_db_path, tmp_path):
     """Hiç okunamadıysa eklenecek metin yok → düğme gizli kalır."""
     from electrack.catalog.catalog import Catalog

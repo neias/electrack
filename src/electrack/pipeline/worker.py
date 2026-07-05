@@ -241,6 +241,21 @@ class PipelineWorker(QObject):
             target=self._identify_part, args=(track_id, crop, target.type_id), daemon=True
         ).start()
 
+    def apply_manual_marking(self, track_id: int, raw_text: str) -> None:
+        """OCR hatalı okuduğunda kullanıcının elle girdiği işaretlemeyi işle.
+
+        OCR çalıştırılmaz; katalog eşleşmesi + değer çözümleme aynı yoldan
+        yapılır ve sonuç `part_info_ready` ile panele döner.
+        """
+        type_id = None
+        with self._lock:
+            rec = self._last_frame
+        if rec is not None:
+            target = next((c for c in rec.components if c.track_id == track_id), None)
+            if target is not None:
+                type_id = target.type_id
+        self._resolve_marking(track_id, raw_text.strip() or None, confidence=None, type_id=type_id)
+
     def _identify_part(self, track_id: int, crop: np.ndarray, type_id: str | None = None) -> None:
         raw_text: str | None = None
         confidence: float | None = None
@@ -251,7 +266,16 @@ class PipelineWorker(QObject):
                 confidence = result.confidence if raw_text else None
             except Exception:
                 log.exception("OCR hatası (track %d)", track_id)
+        self._resolve_marking(track_id, raw_text, confidence, type_id)
 
+    def _resolve_marking(
+        self,
+        track_id: int,
+        raw_text: str | None,
+        confidence: float | None,
+        type_id: str | None,
+    ) -> None:
+        """Okunan/girilen metni katalog + değer çözümlemeden geçirip yayınla."""
         part_number = None
         description = None
         pinout: tuple = ()

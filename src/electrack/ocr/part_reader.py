@@ -78,33 +78,53 @@ class PartReader:
         return self._backend
 
     def read_marking(self, component_crop: np.ndarray) -> MarkingResult:
-        """Kırpılmış BGR bölgeden ham işaretleme metni (G2, G3 — yan etkisiz)."""
+        """Kırpılmış BGR bölgeden ham işaretleme metni (G2, G3 — yan etkisiz).
+
+        Komponent yazıları koyu zemine açık (lazer) veya açık zemine koyu
+        basılabilir; her iki kontrast varyantı denenir ve toplam güveni en
+        yüksek sonuç seçilir. Talep-üzerine çalıştığı için ek maliyet kabul
+        edilebilir (canlı döngü etkilenmez — SC-002).
+        """
         if component_crop is None or component_crop.size == 0:
             return MarkingResult(raw_text=None, confidence=0.0)
         if not self.is_available:
             return MarkingResult(raw_text=None, confidence=0.0)
 
         prepared = _prepare_for_ocr(component_crop)
-        try:
-            results = self._ensure_backend().read(prepared)
-        except Exception:
-            log.exception("OCR motoru hatası")
-            return MarkingResult(raw_text=None, confidence=0.0)
-
-        texts = [(t.strip(), c) for t, c in results if c >= _MIN_OCR_CONFIDENCE and t.strip()]
-        if not texts:
-            return MarkingResult(raw_text=None, confidence=0.0)
-        raw = " ".join(t for t, _ in texts)
-        conf = float(np.mean([c for _, c in texts]))
-        return MarkingResult(raw_text=raw, confidence=round(conf, 3))
+        best = MarkingResult(raw_text=None, confidence=0.0)
+        best_score = 0.0
+        for variant in (prepared, 255 - prepared):
+            try:
+                results = self._ensure_backend().read(variant)
+            except Exception:
+                log.exception("OCR motoru hatası")
+                return MarkingResult(raw_text=None, confidence=0.0)
+            texts = [(t.strip(), c) for t, c in results if c >= _MIN_OCR_CONFIDENCE and t.strip()]
+            if not texts:
+                continue
+            score = float(sum(c for _, c in texts))  # toplam güven: uzun+emin okuma kazanır
+            if score > best_score:
+                best_score = score
+                best = MarkingResult(
+                    raw_text=" ".join(t for t, _ in texts),
+                    confidence=round(float(np.mean([c for _, c in texts])), 3),
+                )
+        return best
 
 
 class _EasyOCRBackend:
+    # Parça işaretlemelerinde geçen karakterler — kısıt, küçük yazıda
+    # harf/rakam karışmalarını belirgin azaltır
+    _ALLOWLIST = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,-+/ "
+
     def __init__(self, reader):
         self._reader = reader
 
     def read(self, image: np.ndarray) -> list[tuple[str, float]]:
-        return [(text, float(conf)) for _, text, conf in self._reader.readtext(image)]
+        return [
+            (text, float(conf))
+            for _, text, conf in self._reader.readtext(image, allowlist=self._ALLOWLIST)
+        ]
 
 
 def _bundled_model_dir() -> str | None:

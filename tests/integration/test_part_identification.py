@@ -122,6 +122,51 @@ def test_capacitor_value_parsed(qtbot, frame, catalog_db_path):
     assert result.raw_marking_text == "0Fm 330 6.3V"
 
 
+def test_manual_marking_overrides_bad_ocr(qtbot, frame, catalog_db_path):
+    """OCR '5 65931' gibi hatalı okudu → elle 'TDA7056AT' girilir → parça bulunur."""
+    worker = make_worker(frame, [("5 65931", 0.6)], catalog_db_path)
+    worker._open()
+    with qtbot.waitSignal(worker.frame_ready, timeout=1000) as fs:
+        worker.process_one_frame()
+    track_id = fs.args[0].components[0].track_id
+
+    # OCR sonucu: eşleşme yok
+    with qtbot.waitSignal(worker.part_info_ready, timeout=3000) as ps:
+        worker.request_part_info(track_id)
+    assert ps.args[0].part_number is None
+
+    # Elle düzeltme → katalog eşleşmesi + pinout, track'e iliştirilir
+    with qtbot.waitSignal(worker.part_info_ready, timeout=1000) as ps2:
+        worker.apply_manual_marking(track_id, "TDA7056AT")
+    result = ps2.args[0]
+    assert result.part_number == "TDA7056A"
+    assert result.pinout
+    assert result.raw_marking_text == "TDA7056AT"
+
+    with qtbot.waitSignal(worker.frame_ready, timeout=1000) as fs2:
+        worker.process_one_frame()
+    assert fs2.args[0].components[0].part_number == "TDA7056A"
+
+
+def test_manual_value_for_capacitor(qtbot, frame, catalog_db_path):
+    """Kondansatörde elle '330 6.3V' girilir → değer çözümlenir."""
+    detections = [Detection(bbox=(100, 100, 60, 60), type_id="capacitor", type_confidence=0.7)]
+    worker = PipelineWorker(
+        camera=FakeCamera(frame),
+        detector=FakeDetector(detections),
+        part_reader=None,
+        catalog=Catalog(catalog_db_path),
+    )
+    worker._open()
+    with qtbot.waitSignal(worker.frame_ready, timeout=1000) as fs:
+        worker.process_one_frame()
+    track_id = fs.args[0].components[0].track_id
+
+    with qtbot.waitSignal(worker.part_info_ready, timeout=1000) as ps:
+        worker.apply_manual_marking(track_id, "330 6.3V")
+    assert ps.args[0].value == "330 µF, 6.3 V (elektrolitik)"
+
+
 def test_read_but_not_in_catalog(qtbot, frame, catalog_db_path):
     """Okundu ama katalogda yok → ham metin korunur, parça no. None (FR-009)."""
     worker = make_worker(frame, [("QQ99ZZ", 0.8)], catalog_db_path)
