@@ -246,22 +246,28 @@ class PipelineWorker(QObject):
 
     # --- talep-üzerine parça tanıma (US2, T033) -----------------------------
 
-    def request_part_info(self, track_id: int) -> None:
+    def request_part_info(self, track_id: int) -> bool:
         """Seçilen komponentin bölgesinden OCR + katalog eşleşmesi (asenkron).
 
-        Canlı döngü dışında ayrı bir iş parçacığında çalışır (SC-002 korunur).
+        YALNIZCA görüntü donmuşken çalışır: canlı akışta kare hareketli/bulanık
+        olduğundan okuma isabetsizdi. Başlatıldıysa True, (donmamış / komponent
+        bulunamadı) başlatılamadıysa False döner. Canlı döngü dışında ayrı bir
+        iş parçacığında çalışır (SC-002 korunur).
         """
+        if not self._frozen:
+            return False
         with self._lock:
             rec = self._last_frame
         if rec is None:
-            return
+            return False
         target = next((c for c in rec.components if c.track_id == track_id), None)
         if target is None:
-            return
+            return False
         crop = _crop_with_margin(rec.image, target.bbox)
         threading.Thread(
             target=self._identify_part, args=(track_id, crop, target.type_id), daemon=True
         ).start()
+        return True
 
     def apply_manual_marking(self, track_id: int, raw_text: str) -> None:
         """OCR hatalı okuduğunda kullanıcının elle girdiği işaretlemeyi işle.

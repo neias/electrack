@@ -9,7 +9,7 @@ böylece dışa aktarılan görüntü ekrandakiyle birebir aynıdır.
 from __future__ import annotations
 
 import numpy as np
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QWidget
 
@@ -79,12 +79,17 @@ class CameraView(QWidget):
     component_selected = Signal(int)  # track_id (US2)
     selection_cleared = Signal()  # boş alana tıklama → odak modundan çık
 
+    _MAX_ZOOM = 5.0
+
     def __init__(self, display_names: dict[str, str], parent=None):
         super().__init__(parent)
         self._display_names = display_names
         self._frame: RecognitionFrame | None = None
         self._pixmap: QPixmap | None = None
         self._selected_track_id: int | None = None
+        self._zoom = 1.0  # fare tekerleğiyle dijital yakınlaştırma (1x–5x)
+        self._pan_x = 0.0  # zoom > 1 iken görüntü kaydırma ofseti (widget pikseli)
+        self._pan_y = 0.0
         self.setMinimumSize(480, 360)
 
     # --- veri güncelleme ----------------------------------------------------
@@ -114,14 +119,64 @@ class CameraView(QWidget):
     # --- çizim ----------------------------------------------------------------
 
     def _image_geometry(self) -> tuple[float, float, float]:
-        """(ölçek, x-ofset, y-ofset): en-boy korumalı yerleşim."""
+        """(ölçek, x-ofset, y-ofset): en-boy korumalı yerleşim × kullanıcı zoom'u."""
         if self._pixmap is None or self._pixmap.width() == 0:
             return 1.0, 0.0, 0.0
         pw, ph = self._pixmap.width(), self._pixmap.height()
-        scale = min(self.width() / pw, self.height() / ph)
-        off_x = (self.width() - pw * scale) / 2
-        off_y = (self.height() - ph * scale) / 2
+        scale = min(self.width() / pw, self.height() / ph) * self._zoom
+        off_x = (self.width() - pw * scale) / 2 + self._pan_x
+        off_y = (self.height() - ph * scale) / 2 + self._pan_y
         return scale, off_x, off_y
+
+    def _clamp_pan(self) -> None:
+        """Zoom'lu görüntü kenarlardan içeri kaçmasın; 1x'te kaydırma sıfır."""
+        if self._pixmap is None or self._zoom <= 1.0:
+            self._pan_x = self._pan_y = 0.0
+            return
+        pw, ph = self._pixmap.width(), self._pixmap.height()
+        scale = min(self.width() / pw, self.height() / ph) * self._zoom
+        for axis, widget_len, img_len in (("x", self.width(), pw), ("y", self.height(), ph)):
+            shown = img_len * scale
+            base = (widget_len - shown) / 2
+            pan = self._pan_x if axis == "x" else self._pan_y
+            # Görüntü kadrajdan küçükse ortala; büyükse kenar boşluk bırakmadan
+            # kaydır: off = base + pan ∈ [widget_len - shown, 0]
+            pan = 0.0 if shown <= widget_len else min(-base, max(widget_len - shown - base, pan))
+            if axis == "x":
+                self._pan_x = pan
+            else:
+                self._pan_y = pan
+
+    def zoom_at(self, widget_x: float, widget_y: float, factor: float) -> None:
+        """İmleç altındaki görüntü noktası sabit kalacak şekilde yakınlaştır."""
+        old_scale, old_off_x, old_off_y = self._image_geometry()
+        new_zoom = max(1.0, min(self._MAX_ZOOM, self._zoom * factor))
+        if new_zoom == self._zoom:
+            return
+        # İmlecin gösterdiği görüntü noktası
+        ix = (widget_x - old_off_x) / old_scale
+        iy = (widget_y - old_off_y) / old_scale
+        self._zoom = new_zoom
+        # Yeni ölçekte aynı görüntü noktası imleç altında kalsın
+        new_scale = self._image_geometry()[0]
+        pw, ph = self._pixmap.width(), self._pixmap.height()
+        base_x = (self.width() - pw * new_scale) / 2
+        base_y = (self.height() - ph * new_scale) / 2
+        self._pan_x = widget_x - ix * new_scale - base_x
+        self._pan_y = widget_y - iy * new_scale - base_y
+        self._clamp_pan()
+        self.update()
+
+    def wheelEvent(self, event) -> None:
+        if self._pixmap is None:
+            return
+        delta = event.angleDelta().y()
+        if delta == 0:
+            return
+        factor = 1.15 ** (delta / 120)
+        pos = event.position()
+        self.zoom_at(pos.x(), pos.y(), factor)
+        event.accept()
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -132,13 +187,9 @@ class CameraView(QWidget):
             painter.end()
             return
         scale, off_x, off_y = self._image_geometry()
-        target_w = int(self._pixmap.width() * scale)
-        target_h = int(self._pixmap.height() * scale)
-        painter.drawPixmap(
-            int(off_x),
-            int(off_y),
-            self._pixmap.scaled(target_w, target_h, Qt.KeepAspectRatio, Qt.SmoothTransformation),
-        )
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        target = QRectF(off_x, off_y, self._pixmap.width() * scale, self._pixmap.height() * scale)
+        painter.drawPixmap(target, self._pixmap, QRectF(self._pixmap.rect()))
         painter.translate(off_x, off_y)
         draw_overlay(
             painter,

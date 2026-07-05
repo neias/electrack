@@ -167,6 +167,13 @@ class DetailPanel(QWidget):
             self._part.setText("")
             self._hint.setText("Üzerindeki işaretleme okunamadı.")
 
+    def show_freeze_hint(self) -> None:
+        """Canlı akışta OCR çalışmaz — kullanıcıyı dondurmaya yönlendir."""
+        self._hint.setText(
+            "Parça numarasını okumak için görüntüyü dondurun (Dondur) — "
+            "okuma otomatik başlar. İsterseniz aşağıya elle de girebilirsiniz."
+        )
+
     def _submit_manual(self) -> None:
         text = self._manual_edit.text().strip()
         if text:

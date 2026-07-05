@@ -163,8 +163,9 @@ class MainWindow(QMainWindow):
         if comp is None:
             return
         self._detail_panel.show_component(comp)
-        if comp.part_number is None:
-            self._worker.request_part_info(track_id)
+        if comp.part_number is None and not self._worker.request_part_info(track_id):
+            # OCR yalnızca donmuş görüntüde çalışır — kullanıcıyı yönlendir
+            self._detail_panel.show_freeze_hint()
 
     def _on_manual_marking(self, text: str) -> None:
         """OCR hatalı okuduğunda kullanıcının düzelttiği metinle yeniden eşleştir."""
@@ -203,6 +204,12 @@ class MainWindow(QMainWindow):
         rec = self._worker.last_frame()
         if rec is not None:
             self._camera_view.update_frame(rec)
+        # Seçili ve henüz okunmamış komponent varsa dondurulunca OCR otomatik başlar
+        if frozen and self._selected_track_id is not None and rec is not None:
+            comp = next((c for c in rec.components if c.track_id == self._selected_track_id), None)
+            if comp is not None and comp.part_number is None:
+                self._detail_panel.show_component(comp)
+                self._worker.request_part_info(comp.track_id)
 
     def _export_snapshot(self) -> None:
         """İşaretli kareyi tek seferlik dışa aktar (FR-012) — geçmiş tutulmaz."""

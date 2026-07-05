@@ -69,8 +69,9 @@ def test_selection_to_part_number(qtbot, frame, catalog_db_path):
         worker.process_one_frame()
     track_id = fs.args[0].components[0].track_id
 
+    worker.freeze()  # OCR yalnızca donmuş görüntüde çalışır
     with qtbot.waitSignal(worker.part_info_ready, timeout=3000) as ps:
-        worker.request_part_info(track_id)
+        assert worker.request_part_info(track_id)
     result = ps.args[0]
     assert result.track_id == track_id
     assert result.part_number == "LM358"
@@ -93,8 +94,9 @@ def test_unreadable_marking_reports_null(qtbot, frame, catalog_db_path):
         worker.process_one_frame()
     track_id = fs.args[0].components[0].track_id
 
+    worker.freeze()  # OCR yalnızca donmuş görüntüde çalışır
     with qtbot.waitSignal(worker.part_info_ready, timeout=3000) as ps:
-        worker.request_part_info(track_id)
+        assert worker.request_part_info(track_id)
     result = ps.args[0]
     assert result.part_number is None
     assert result.raw_marking_text is None
@@ -114,8 +116,9 @@ def test_capacitor_value_parsed(qtbot, frame, catalog_db_path):
         worker.process_one_frame()
     track_id = fs.args[0].components[0].track_id
 
+    worker.freeze()  # OCR yalnızca donmuş görüntüde çalışır
     with qtbot.waitSignal(worker.part_info_ready, timeout=3000) as ps:
-        worker.request_part_info(track_id)
+        assert worker.request_part_info(track_id)
     result = ps.args[0]
     assert result.part_number is None
     assert result.value == "330 µF, 6.3 V (elektrolitik)"
@@ -131,8 +134,9 @@ def test_manual_marking_overrides_bad_ocr(qtbot, frame, catalog_db_path):
     track_id = fs.args[0].components[0].track_id
 
     # OCR sonucu: eşleşme yok
+    worker.freeze()  # OCR yalnızca donmuş görüntüde çalışır
     with qtbot.waitSignal(worker.part_info_ready, timeout=3000) as ps:
-        worker.request_part_info(track_id)
+        assert worker.request_part_info(track_id)
     assert ps.args[0].part_number is None
 
     # Elle düzeltme → katalog eşleşmesi + pinout, track'e iliştirilir
@@ -167,6 +171,24 @@ def test_manual_value_for_capacitor(qtbot, frame, catalog_db_path):
     assert ps.args[0].value == "330 µF, 6.3 V (elektrolitik)"
 
 
+def test_ocr_refused_while_live(qtbot, frame, catalog_db_path):
+    """Görüntü donmamışken OCR başlatılmaz (canlı karede okuma isabetsiz)."""
+    worker = make_worker(frame, [("LM358N", 0.91)], catalog_db_path)
+    worker._open()
+    with qtbot.waitSignal(worker.frame_ready, timeout=1000) as fs:
+        worker.process_one_frame()
+    track_id = fs.args[0].components[0].track_id
+
+    emitted = []
+    worker.part_info_ready.connect(emitted.append)
+    assert worker.request_part_info(track_id) is False  # donmadan reddedilir
+    qtbot.wait(50)
+    assert emitted == []
+
+    worker.freeze()
+    assert worker.request_part_info(track_id) is True
+
+
 def test_read_but_not_in_catalog(qtbot, frame, catalog_db_path):
     """Okundu ama katalogda yok → ham metin korunur, parça no. None (FR-009)."""
     worker = make_worker(frame, [("QQ99ZZ", 0.8)], catalog_db_path)
@@ -175,8 +197,9 @@ def test_read_but_not_in_catalog(qtbot, frame, catalog_db_path):
         worker.process_one_frame()
     track_id = fs.args[0].components[0].track_id
 
+    worker.freeze()  # OCR yalnızca donmuş görüntüde çalışır
     with qtbot.waitSignal(worker.part_info_ready, timeout=3000) as ps:
-        worker.request_part_info(track_id)
+        assert worker.request_part_info(track_id)
     result = ps.args[0]
     assert result.part_number is None
     assert result.raw_marking_text == "QQ99ZZ"
